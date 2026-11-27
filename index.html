@@ -1,10 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>VIGIA</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VIGIA - Central de monitoramento</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/vigia.css">
 </head>
 <body>
-    <h1>VIGIA - Central de Prevenção</h1>
+<header class="top"><div class="top-in">
+  <a class="wm" href="#inicio" aria-label="VIGIA, voltar ao início">VIGIA</a><span class="sep"></span><span class="mod" id="modNome">Central de monitoramento</span>
+  <span class="eu" id="eu"></span>
+</div></header>
+<div class="hazard" aria-hidden="true"></div>
+
+<section class="torre" id="torre"><div class="torre-in">
+  <div>
+    <h1>VIGIA</h1>
+    <p class="lead" id="lead">Central de monitoramento ativa de Controle e Prevenção. O radar mostra cada filial pela situação das ocorrências em aberto; os módulos abaixo levam a cada frente do trabalho.</p>
+    <div class="placa" id="placa"></div>
+    <div class="estado" id="estado"><span class="pt"></span><span>Conectando à base do VIGIA…</span></div>
+  </div>
+  <div class="radar" id="radar"></div>
+</div></section>
+
+<nav class="abas" id="navAbas" aria-label="Seções do B.O. online" hidden><div class="abas-in" role="tablist" id="abas"></div></nav>
+<main id="app"></main>
+<footer>Loja do Mecânico, Prevenção de Perdas. Uso interno e confidencial. Lugar de quem faz.</footer>
+<dialog id="dlg" aria-labelledby="dlgTit"></dialog>
+<dialog id="dlg2" aria-labelledby="dlg2Tit"></dialog>
+<dialog id="dlg3" aria-labelledby="dlg3Tit"></dialog>
+<script src="js/config.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/vigia.js"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+rules_version = '2';
+// VIGIA - imagens dos Registros de Ocorrências.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /imagens/{arquivo} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}
