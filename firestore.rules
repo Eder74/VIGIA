@@ -1,45 +1,54 @@
 rules_version = '2';
-// VIGIA - regras de acesso do Firestore.
-// Troque o e-mail em dono() pelo mesmo de "donos" no js/config.js.
 service cloud.firestore {
   match /databases/{database}/documents {
     function logado() { return request.auth != null; }
-    function dono() { return logado() && request.auth.token.email in ['seu.email@lojadomecanico.com.br']; }
+    function dono() {
+      return logado() && request.auth.uid == 'M9COGir9OzORTk25vuiF2vH3jM73';
+    }
     function perfil() {
-      return exists(/databases/$(database)/documents/perfis/$(request.auth.uid))
-        ? get(/databases/$(database)/documents/perfis/$(request.auth.uid)).data.perfil
-        : 'lojas';
+      return dono() ? 'moderador' :
+        (exists(/databases/$(database)/documents/perfis/$(request.auth.uid))
+          ? get(/databases/$(database)/documents/perfis/$(request.auth.uid)).data.perfil
+          : 'lojas');
     }
     function time() { return dono() || (logado() && perfil() in ['moderador', 'vigia']); }
     function moderador() { return dono() || (logado() && perfil() == 'moderador'); }
 
-    // Cadastro mínimo de quem entrou (nome e e-mail), para a busca de pessoas.
+    // Dados privados: cada usuário lê e atualiza somente o próprio documento.
     match /usuarios/{uid} {
-      allow read: if logado();
-      allow write: if logado() && request.auth.uid == uid;
+      allow read, create, update: if logado() && request.auth.uid == uid;
+      allow delete: if moderador();
     }
-    // Perfis: só o Moderador atribui.
+    // Diretório mínimo (somente nome) para o Moderador localizar pessoas e atribuir perfis.
+    match /diretorio/{uid} {
+      allow read: if logado();
+      allow create, update: if logado() && request.auth.uid == uid;
+      allow delete: if moderador();
+    }
     match /perfis/{uid} {
       allow read: if logado();
-      allow write: if moderador();
+      allow create, update, delete: if moderador();
     }
-    // B.O. online, etapa 1: qualquer perfil, menos Sentinela, envia; só o time altera.
     match /solicitacoes/{id} {
       allow read: if logado();
       allow create: if logado() && perfil() != 'sentinela';
       allow update, delete: if time();
     }
-    // Dados pessoais do solicitante do B.O.: só quem enviou e o time de monitoramento.
     match /dados/{uid}/sol/{id} {
       allow create: if logado() && request.auth.uid == uid;
       allow read: if time() || (logado() && request.auth.uid == uid);
       allow update, delete: if time();
     }
-    // Módulos: todos os perfis leem; Moderador e Vigia gravam.
+    // Coleções operacionais explicitamente permitidas; sem regra genérica de leitura.
     match /{colecao}/{id} {
-      allow read: if logado();
-      allow write: if time() && colecao in ['monitoramento', 'alarmes', 'alarmes_manual', 'alarmes_zonas',
-        'config', 'patrimonio', 'registros', 'chamados'];
+      allow read: if logado() && colecao in [
+        'monitoramento', 'alarmes', 'alarmes_manual', 'alarmes_zonas',
+        'config', 'patrimonio', 'registros', 'chamados'
+      ];
+      allow create, update, delete: if time() && colecao in [
+        'monitoramento', 'alarmes', 'alarmes_manual', 'alarmes_zonas',
+        'config', 'patrimonio', 'registros', 'chamados'
+      ];
     }
   }
 }

@@ -1,5 +1,4 @@
 rules_version = '2';
-// VIGIA - imagens dos Registros de Ocorrências.
 service firebase.storage {
   match /b/{bucket}/o {
     match /imagens/{arquivo} {

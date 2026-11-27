@@ -1,105 +1,105 @@
-/* VIGIA - camada de dados para GitHub Pages.
-   Entrega ao app a mesma interface usada no claude.ai: claude.use('db' | 'user' | 'assets').
-   backend 'local'    : dados neste navegador (teste, uma pessoa só).
-   backend 'firebase' : dados no Firebase, com login e perfis (uso real pela equipe). */
+/* VIGIA - camada Firebase para GitHub Pages.
+   Login por e-mail/senha. Contas são criadas manualmente pelo Moderador
+   no Firebase Authentication; não existe cadastro público no aplicativo. */
 (function () {
   'use strict';
   var CFG = window.VIGIA_CONFIG || {};
   var clone = function (v) { return v == null ? v : JSON.parse(JSON.stringify(v)); };
   var rid = function () { return Math.random().toString(36).slice(2) + Date.now().toString(36); };
 
-  /* ---------- backend local (localStorage) ---------- */
-  function criarLocal() {
-    var KEY = 'vigia:db', AK = 'vigia:img:', store = {};
-    try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { store = {}; }
-    var subs = new Set();
-    function salvar() {
-      try { localStorage.setItem(KEY, JSON.stringify(store)); }
-      catch (e) { throw { code: 'quota_exceeded', message: 'O armazenamento deste navegador está cheio.' }; }
-    }
-    function avisar() { subs.forEach(function (f) { setTimeout(f, 0); }); }
-    window.addEventListener('storage', function (e) {
-      if (e.key === KEY) { try { store = JSON.parse(e.newValue || '{}'); } catch (_) {} avisar(); }
-    });
-    function snapDoc(p) { return { id: p.split('/').pop(), exists: p in store, data: function () { return clone(store[p]); } }; }
-    function docsDe(c) { return Object.keys(store).filter(function (p) { return p.slice(0, p.lastIndexOf('/')) === c; }).map(snapDoc); }
-    function docRef(p) {
-      return {
-        id: p.split('/').pop(),
-        get: async function () { return snapDoc(p); },
-        set: async function (d) { store[p] = clone(d); salvar(); avisar(); },
-        update: async function (d) { store[p] = Object.assign({}, store[p] || {}, clone(d)); salvar(); avisar(); },
-        delete: async function () { delete store[p]; salvar(); avisar(); },
-        onSnapshot: function (cb) { var f = function () { cb(snapDoc(p)); }; subs.add(f); setTimeout(f, 0); return function () { subs.delete(f); }; }
-      };
-    }
-    function colRef(c) {
-      return {
-        doc: function (id) { return docRef(c + '/' + (id || rid())); },
-        get: async function () { return { docs: docsDe(c) }; },
-        onSnapshot: function (cb) { var f = function () { cb({ docs: docsDe(c) }); }; subs.add(f); setTimeout(f, 0); return function () { subs.delete(f); }; }
-      };
-    }
-    var nome = (CFG.local && CFG.local.nome) || 'Usuário local';
-    window.VIGIA_ASSET_URL = function (id) { try { return localStorage.getItem(AK + id) || ''; } catch (e) { return ''; } };
-    return {
-      db: { collection: colRef },
-      user: {
-        id: async function () { return 'local'; }, isOwner: async function () { return true; }, canEdit: async function () { return true; },
-        can: async function () { return true; }, me: async function () { return { id: 'local', name: nome, email: null }; },
-        profiles: async function (ids) { var o = {}; ids.forEach(function (i) { o[i] = { id: i, name: i === 'local' ? nome : '' }; }); return o; },
-        search: async function () { return [{ id: 'local', name: nome }]; }
-      },
-      assets: {
-        upload: async function (blob) {
-          var url = await new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = ko; r.readAsDataURL(blob); });
-          var id = rid();
-          try { localStorage.setItem(AK + id, url); } catch (e) { throw { code: 'quota_exceeded' }; }
-          return { id: id, url: '', sizeBytes: blob.size, contentType: blob.type };
-        }
-      }
-    };
-  }
-
-  /* ---------- backend Firebase ---------- */
   function script(src) {
-    return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('script ' + src)); }; document.head.appendChild(s); });
+    return new Promise(function (ok, ko) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('Não foi possível carregar Firebase: ' + src)); };
+      document.head.appendChild(s);
+    });
   }
   function telaLogin(auth, erro) {
     var el = document.getElementById('vigia-login');
     if (!el) { el = document.createElement('div'); el.id = 'vigia-login'; document.body.appendChild(el); }
-    var prov = CFG.login === 'google' ? 'Google' : 'Microsoft';
-    el.innerHTML = '<div class="vl-caixa"><div class="vl-marca">VIGIA</div><p>Central de monitoramento de Controle e Prevenção.</p>' +
-      '<button type="button" class="btn pri" id="vl-entrar">Entrar com a conta ' + prov + '</button>' +
-      (erro ? '<p class="vl-erro"></p>' : '') + '<small>Loja do Mecânico. Lugar de quem faz.</small></div>';
-    if (erro) el.querySelector('.vl-erro').textContent = erro;
-    el.querySelector('#vl-entrar').onclick = function () {
-      var p;
-      if (CFG.login === 'google') p = new firebase.auth.GoogleAuthProvider();
-      else { p = new firebase.auth.OAuthProvider('microsoft.com'); if (CFG.microsoftTenant) p.setCustomParameters({ tenant: CFG.microsoftTenant }); }
-      auth.signInWithPopup(p).catch(function (e) { telaLogin(auth, 'Não foi possível entrar: ' + (e && e.message || 'tente de novo.')); });
-    };
+    el.innerHTML = `
+      <style>
+        #vigia-login{position:fixed;inset:0;z-index:9999;background:#101216;display:grid;place-items:center;padding:20px;font-family:Montserrat,Arial,sans-serif}
+        #vigia-login .vl-caixa{width:min(420px,100%);background:#191c22;border:1px solid #343943;border-top:4px solid #fe5000;border-radius:14px;padding:28px;color:#f4f5f7;box-shadow:0 18px 60px #0008}
+        #vigia-login .vl-marca{font-size:28px;font-weight:800;letter-spacing:3px}
+        #vigia-login p{color:#b9c0ca;line-height:1.5}
+        #vigia-login label{display:block;margin:14px 0 6px;font-size:13px}
+        #vigia-login input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:1px solid #555e6b;background:#101216;color:white;font:inherit}
+        #vigia-login button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font:700 14px inherit}
+        #vigia-login .vl-entrar{width:100%;margin-top:18px;background:#fe5000;color:white}
+        #vigia-login .vl-link{background:transparent;color:#ff8a50;padding:10px 0}
+        #vigia-login .vl-erro{color:#ff8b82;background:#3a2020;padding:10px;border-radius:7px}
+        #vigia-login small{display:block;color:#9da5b1;margin-top:18px}
+      </style>
+      <div class="vl-caixa">
+        <div class="vl-marca">VIGIA</div>
+        <p>Central de monitoramento de Controle e Prevenção.<br>Entre com seu e-mail autorizado.</p>
+        <form id="vl-form">
+          <label for="vl-email">E-mail</label>
+          <input id="vl-email" type="email" autocomplete="username" required placeholder="seu@email.com">
+          <label for="vl-senha">Senha</label>
+          <input id="vl-senha" type="password" autocomplete="current-password" required placeholder="Sua senha">
+          <button class="vl-entrar" id="vl-entrar" type="submit">Entrar no VIGIA</button>
+        </form>
+        <button class="vl-link" id="vl-reset" type="button">Esqueci minha senha</button>
+        ${erro ? '<p class="vl-erro" id="vl-erro"></p>' : ''}
+        <small>Loja do Mecânico. Lugar de quem faz.</small>
+      </div>`;
+    if (erro) el.querySelector('#vl-erro').textContent = erro;
+    el.querySelector('#vl-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = el.querySelector('#vl-email').value.trim();
+      var senha = el.querySelector('#vl-senha').value;
+      var b = el.querySelector('#vl-entrar'); b.disabled = true; b.textContent = 'Entrando…';
+      auth.signInWithEmailAndPassword(email, senha).catch(function (e) {
+        telaLogin(auth, e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'
+          ? 'E-mail ou senha inválidos. Se precisar, use “Esqueci minha senha”.'
+          : 'Não foi possível entrar: ' + (e.message || 'verifique os dados.'));
+      });
+    });
+    el.querySelector('#vl-reset').addEventListener('click', function () {
+      var email = el.querySelector('#vl-email').value.trim();
+      if (!email) { telaLogin(auth, 'Informe seu e-mail no campo acima para receber a recuperação de senha.'); return; }
+      auth.sendPasswordResetEmail(email).then(function () {
+        telaLogin(auth, 'Se o endereço estiver cadastrado, você receberá as instruções de recuperação.');
+      }).catch(function () {
+        telaLogin(auth, 'Não foi possível solicitar a recuperação. Confira o e-mail e tente novamente.');
+      });
+    });
   }
-  function erroDe(e) { return { code: e && e.code === 'permission-denied' ? 'not_granted' : (e && e.code) || 'erro', message: e && e.message }; }
+  function erroDe(e) {
+    return { code: e && e.code === 'permission-denied' ? 'not_granted' : (e && e.code) || 'erro', message: e && e.message };
+  }
   async function criarFirebase() {
     var V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    if (!CFG.firebase || !CFG.firebase.apiKey || CFG.firebase.apiKey === 'COLE_AQUI_API_KEY') {
+      throw new Error('Configure a apiKey do Firebase em js/config.js.');
+    }
     await script(V + 'firebase-app-compat.js');
     await Promise.all([script(V + 'firebase-auth-compat.js'), script(V + 'firebase-firestore-compat.js'), script(V + 'firebase-storage-compat.js')]);
-    firebase.initializeApp(CFG.firebase);
+    if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
     var auth = firebase.auth(), fs = firebase.firestore(), st = firebase.storage();
     fs.settings({ ignoreUndefinedProperties: true });
-    var u = await new Promise(function (res) {
-      auth.onAuthStateChanged(function (x) { if (x) res(x); else telaLogin(auth); });
+    var u = await new Promise(function (resolve) {
+      var unsub = auth.onAuthStateChanged(function (user) {
+        if (user) { unsub(); resolve(user); }
+        else telaLogin(auth);
+      });
     });
-    var lg = document.getElementById('vigia-login'); if (lg) lg.remove();
     var email = String(u.email || '').toLowerCase();
-    var dominio = String(CFG.dominioPermitido || '').toLowerCase();
-    if (dominio && !email.endsWith('@' + dominio)) { await auth.signOut(); telaLogin(auth, 'Use o e-mail corporativo @' + dominio + '.'); return new Promise(function () {}); }
-    var nome = u.displayName || u.email || 'Sem nome';
-    try { await fs.collection('usuarios').doc(u.uid).set({ name: nome, email: email, ultimoAcesso: new Date().toISOString() }, { merge: true }); } catch (e) {}
+    var nome = u.displayName || email.split('@')[0] || 'Usuário';
+    var dono = (CFG.donosUid || []).indexOf(u.uid) >= 0;
+
+    // Diretório contém apenas nome e UID; e-mail fica no documento privado do próprio usuário.
+    await fs.collection('usuarios').doc(u.uid).set({
+      nome: nome, email: email, ultimoAcesso: new Date().toISOString()
+    }, { merge: true });
+    await fs.collection('diretorio').doc(u.uid).set({
+      nome: nome, atualizadoEm: new Date().toISOString()
+    }, { merge: true });
+
     var perfil = null;
     try { var pd = await fs.collection('perfis').doc(u.uid).get(); perfil = pd.exists ? pd.data().perfil : null; } catch (e) {}
-    var dono = (CFG.donos || []).map(function (x) { return String(x).toLowerCase(); }).indexOf(email) >= 0;
     var top = document.querySelector('.top-in');
     if (top && !document.getElementById('vl-sair')) {
       var b = document.createElement('button'); b.id = 'vl-sair'; b.type = 'button'; b.className = 'vl-sair'; b.textContent = 'Sair';
@@ -125,7 +125,14 @@
       };
     }
     var cacheUs = null;
-    async function usuarios() { if (!cacheUs) { var s = await fs.collection('usuarios').get(); cacheUs = s.docs.map(function (d) { return { id: d.id, name: d.data().name || '' }; }); setTimeout(function () { cacheUs = null; }, 60000); } return cacheUs; }
+    async function usuarios() {
+      if (!cacheUs) {
+        var s = await fs.collection('diretorio').get();
+        cacheUs = s.docs.map(function (d) { return { id: d.id, name: d.data().nome || '' }; });
+        setTimeout(function () { cacheUs = null; }, 60000);
+      }
+      return cacheUs;
+    }
     var semAc = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
     return {
       db: { collection: colRef },
@@ -133,26 +140,37 @@
         id: async function () { return u.uid; },
         isOwner: async function () { return dono; },
         canEdit: async function () { return dono || perfil === 'moderador' || perfil === 'vigia'; },
-        can: async function () { return perfil !== 'sentinela'; },
+        can: async function () { return dono || perfil !== 'sentinela'; },
         me: async function () { return { id: u.uid, name: nome, email: email }; },
-        profiles: async function (ids) { var L = []; try { L = await usuarios(); } catch (e) {} var o = {}; ids.forEach(function (i) { var x = L.find(function (y) { return y.id === i; }); o[i] = { id: i, name: x ? x.name : '' }; }); return o; },
-        search: async function (q) { var L = []; try { L = await usuarios(); } catch (e) {} q = semAc(q); return L.filter(function (x) { return !q || semAc(x.name).indexOf(q) >= 0; }).slice(0, 8); }
+        profiles: async function (ids) {
+          var L = []; try { L = await usuarios(); } catch (e) {}
+          var o = {}; ids.forEach(function (i) { var x = L.find(function (y) { return y.id === i; }); o[i] = { id: i, name: x ? x.name : '' }; }); return o;
+        },
+        search: async function (q) {
+          var L = []; try { L = await usuarios(); } catch (e) {}
+          q = semAc(q); return L.filter(function (x) { return !q || semAc(x.name).indexOf(q) >= 0; }).slice(0, 8);
+        }
       },
       assets: {
         upload: async function (blob) {
-          var id = rid(), ref = st.ref('imagens/' + id + '.jpg');
+          var id = rid(), ref = st.ref('imagens/' + id);
           try { await ref.put(blob, { contentType: blob.type || 'image/jpeg' }); return { id: id, url: await ref.getDownloadURL(), sizeBytes: blob.size, contentType: blob.type }; }
           catch (e) { throw erroDe(e); }
         }
       }
     };
   }
-
-  var pronto = ((CFG.backend || 'local') === 'firebase' ? criarFirebase() : Promise.resolve(criarLocal()));
+  var pronto = (CFG.backend === 'firebase' ? criarFirebase() : Promise.reject(new Error('O VIGIA está configurado para Firebase.')));
   window.claude = {
     use: async function (nome) {
       try { var b = await pronto; return b[nome] || null; }
-      catch (e) { console.error('VIGIA: falha ao iniciar a base', e); return null; }
+      catch (e) {
+        console.error('VIGIA: falha ao iniciar Firebase', e);
+        var box = document.getElementById('vigia-erro-inicio');
+        if (!box) { box = document.createElement('div'); box.id = 'vigia-erro-inicio'; box.style.cssText = 'position:fixed;bottom:12px;left:12px;right:12px;background:#401f1f;color:#fff;padding:12px;border-radius:8px;z-index:9998;font:13px Arial'; document.body.appendChild(box); }
+        box.textContent = 'Não foi possível conectar ao Firebase: ' + (e.message || 'verifique a configuração.');
+        return null;
+      }
     }
   };
 })();

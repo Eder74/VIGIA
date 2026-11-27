@@ -19,8 +19,8 @@ Uma página só (`index.html`) com a central e os módulos. A navegação entre 
 ```
 index.html          central (estrutura da página)
 css/vigia.css       identidade visual (Laranja #FE5000, Azul #001A72)
-js/config.js        configuração: modo local ou Firebase, login e donos
-js/runtime.js       camada de dados (navegador ou Firebase)
+js/config.js        configuração Firebase, UID do Moderador e dados do app Web
+js/runtime.js       autenticação por e-mail/senha e camada Firebase
 js/vigia.js         central e todos os módulos
 firestore.rules     regras de acesso por perfil
 storage.rules       regras das imagens
@@ -41,12 +41,12 @@ Repositório privado com Pages exige plano pago do GitHub; num repositório púb
 ## 3. Ligar a base real (Firebase)
 
 1. Crie um projeto em <https://console.firebase.google.com>.
-2. **Authentication › Sign-in method**: ative **Microsoft** (conta corporativa) ou **Google**. Em *Settings › Authorized domains*, adicione `<usuario>.github.io`.
+2. **Authentication › Método de login**: ative **E-mail/senha**. Em *Configurações › Domínios autorizados*, adicione `eder74.github.io`.
 3. **Firestore Database**: crie em modo de produção. Na aba **Regras**, cole o conteúdo de `firestore.rules`, trocando o e-mail do dono.
 4. **Storage**: crie o bucket e cole `storage.rules` na aba **Regras**.
 5. Em **Configurações do projeto › Seus apps**, crie um *App da Web* e copie a configuração para o bloco `firebase` do `js/config.js`.
 6. No `js/config.js`, troque `backend` para `'firebase'` e coloque o seu e-mail em `donos` (o mesmo das regras).
-7. Suba as alterações. Entre primeiro com o e-mail do dono; depois cada pessoa entra uma vez e você atribui o perfil em **Perfis de acesso**.
+7. Crie manualmente as contas dos colaboradores em *Authentication › Usuários › Adicionar usuário*. Não há cadastro público no VIGIA. Cada usuário entra uma vez e o Moderador atribui o perfil em **Perfis de acesso**.
 
 ## 4. Levar os dados que já existem
 
@@ -70,3 +70,12 @@ Quem entra sem perfil atribuído é tratado como **Lojas**.
 - Não coloque senhas em nenhum arquivo do repositório.
 - Os relatórios de chamados e de alarmes não guardam e-mails, só nomes.
 - Os dados pessoais do B.O. online só são lidos pelo time de monitoramento e por quem enviou.
+
+
+## Observações desta versão de integração
+
+- O login é por e-mail e senha; não há cadastro público.
+- Contas de colaboradores são criadas manualmente no Firebase Authentication pelo administrador.
+- O diretório de busca guarda apenas UID e nome; e-mail fica no documento privado `usuarios/{uid}`.
+- A recuperação de senha é iniciada pela tela de login.
+- `apiKey` em `js/config.js` deve ser copiada do app Web do Firebase. Nunca publique senha, service account ou chave privada.
