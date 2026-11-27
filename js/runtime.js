@@ -82,7 +82,7 @@
     fs.settings({ ignoreUndefinedProperties: true });
     var u = await new Promise(function (resolve) {
       var unsub = auth.onAuthStateChanged(function (user) {
-        if (user) { unsub(); resolve(user); }
+       if (user) { var login = document.getElementById('vigia-login'); if (login) login.remove(); unsub(); resolve(user); }
         else telaLogin(auth);
       });
     });
