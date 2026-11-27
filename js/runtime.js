@@ -101,9 +101,97 @@
     var perfil = null;
     try { var pd = await fs.collection('perfis').doc(u.uid).get(); perfil = pd.exists ? pd.data().perfil : null; } catch (e) {}
     var top = document.querySelector('.top-in');
-    if (top && !document.getElementById('vl-sair')) {
-      var b = document.createElement('button'); b.id = 'vl-sair'; b.type = 'button'; b.className = 'vl-sair'; b.textContent = 'Sair';
-      b.onclick = function () { auth.signOut().then(function () { location.reload(); }); }; top.appendChild(b);
+        if (top && !document.getElementById('vl-sair')) {
+      var conta = document.createElement('button');
+      conta.id = 'vl-minha-conta';
+      conta.type = 'button';
+      conta.className = 'vl-sair';
+      conta.textContent = 'Minha conta';
+      top.appendChild(conta);
+
+      var b = document.createElement('button');
+      b.id = 'vl-sair';
+      b.type = 'button';
+      b.className = 'vl-sair';
+      b.textContent = 'Sair';
+      b.onclick = function () {
+        auth.signOut().then(function () { location.reload(); });
+      };
+      top.appendChild(b);
+
+      var modal = document.createElement('div');
+      modal.id = 'vl-modal-conta';
+      modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;font-family:Arial,sans-serif;';
+      modal.innerHTML =
+        '<div style="background:#fff;color:#222;padding:25px;border-radius:12px;width:100%;max-width:400px;box-sizing:border-box;">' +
+        '<h2 style="margin-top:0">Minha conta</h2>' +
+        '<p style="font-size:13px;color:#666">Alteração de senha</p>' +
+        '<label>Senha atual</label>' +
+        '<input id="vl-senha-atual" type="password" autocomplete="current-password" style="width:100%;padding:11px;margin:7px 0 14px;box-sizing:border-box;">' +
+        '<label>Nova senha</label>' +
+        '<input id="vl-senha-nova" type="password" autocomplete="new-password" style="width:100%;padding:11px;margin:7px 0 14px;box-sizing:border-box;">' +
+        '<label>Confirmar nova senha</label>' +
+        '<input id="vl-senha-confirma" type="password" autocomplete="new-password" style="width:100%;padding:11px;margin:7px 0 14px;box-sizing:border-box;">' +
+        '<p id="vl-senha-msg" style="font-size:13px;min-height:18px;"></p>' +
+        '<button id="vl-senha-salvar" type="button" style="padding:11px 16px;background:#1769aa;color:white;border:0;border-radius:6px;cursor:pointer;">Alterar senha</button> ' +
+        '<button id="vl-senha-fechar" type="button" style="padding:11px 16px;border:0;border-radius:6px;cursor:pointer;">Fechar</button>' +
+        '</div>';
+
+      document.body.appendChild(modal);
+
+      conta.onclick = function () {
+        modal.style.display = 'flex';
+        document.getElementById('vl-senha-msg').textContent = '';
+      };
+
+      document.getElementById('vl-senha-fechar').onclick = function () {
+        modal.style.display = 'none';
+      };
+
+      document.getElementById('vl-senha-salvar').onclick = async function () {
+        var atual = document.getElementById('vl-senha-atual').value;
+        var nova = document.getElementById('vl-senha-nova').value;
+        var confirma = document.getElementById('vl-senha-confirma').value;
+        var msg = document.getElementById('vl-senha-msg');
+        var salvar = document.getElementById('vl-senha-salvar');
+        var usuario = auth.currentUser;
+
+        if (!atual || !nova || !confirma) {
+          msg.textContent = 'Preencha todos os campos.';
+          return;
+        }
+        if (nova.length < 8) {
+          msg.textContent = 'A nova senha deve ter pelo menos 8 caracteres.';
+          return;
+        }
+        if (nova !== confirma) {
+          msg.textContent = 'A confirmação da senha não corresponde.';
+          return;
+        }
+        if (!usuario || !usuario.email) {
+          msg.textContent = 'Não foi possível identificar sua conta.';
+          return;
+        }
+
+        salvar.disabled = true;
+        msg.textContent = 'Atualizando senha...';
+
+        try {
+          var credencial = firebase.auth.EmailAuthProvider.credential(usuario.email, atual);
+          await usuario.reauthenticateWithCredential(credencial);
+          await usuario.updatePassword(nova);
+          msg.textContent = 'Senha alterada com sucesso!';
+          document.getElementById('vl-senha-atual').value = '';
+          document.getElementById('vl-senha-nova').value = '';
+          document.getElementById('vl-senha-confirma').value = '';
+        } catch (e) {
+          msg.textContent = e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'
+            ? 'A senha atual está incorreta.'
+            : 'Não foi possível alterar. Verifique a senha atual e tente novamente.';
+        } finally {
+          salvar.disabled = false;
+        }
+      };
     }
     var wrap = function (d) { return { id: d.id, exists: d.exists, data: function () { return d.data(); } }; };
     function docRef(ref) {
