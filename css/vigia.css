@@ -302,3 +302,8 @@ th small{font-weight:500;color:var(--muted)}
 #vigia-login p{margin:0;color:#A9AFBB}#vigia-login small{color:#79808D}
 #vigia-login .vl-erro{color:#FF7A6B}
 .vl-sair{background:none;border:1px solid #333944;color:var(--on-g);border-radius:10px;padding:5px 12px;font-weight:700;font-size:13px}
+
+/* voltar ao menu da Oficina LDM (S.E.N.N.A., VIGIA e Controle de Estoque CD) */
+.top .oficina{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid rgba(254,80,0,.55);color:#FFB48C;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+.top .oficina:hover,.top .oficina:focus-visible{background:rgba(254,80,0,.12);border-color:#FE5000;color:#fff}
+@media (max-width:640px){.top .oficina{margin-left:auto}}
