@@ -1,4 +1,4 @@
-/* VIGIA - central e módulos: B.O. online, Radar, Disparos de alarmes, Patrimônio, Registros de Ocorrências, Serviços de preservação, Contatos de lojas, Análise de chamados e Perfis de acesso. */
+/* VIGIA - central e módulos: B.O. online, Radar, Disparos de alarmes, Patrimônio, Registros de Ocorrências, Serviços de preservação, Contatos de lojas, Análise de chamados, Usuários e Acessos. */
 (()=>{"use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -125,15 +125,17 @@ const MODS=[
  {id:'contatos',nome:'Contatos de lojas',desc:'Cartão de cada loja com seus gestores',ic:'cont',href:'#contatos',perfis:TODOS},
  {id:'chamados',nome:'Análise de chamados',desc:'Tempo e prazo das solicitações internas',ic:'cham',href:'#chamados',perfis:TIME},
  {id:'banco',nome:'Banco de dados',desc:'Consulta e atualizações',ic:'banco',href:'#banco',perfis:TIME,obra:true},
- {id:'acessos',nome:'Perfis de acesso',desc:'Moderador, Vigia, Sentinela e Lojas',ic:'acesso',href:'#acessos',perfis:['moderador']}];
+ {id:'acessos',nome:'Perfis de acesso',desc:'Moderador, Vigia, Sentinela e Lojas',ic:'acesso',href:'#acessos',perfis:['moderador']},
+ {id:'telemetria',nome:'Acessos',desc:'Quem usa cada módulo, quando e onde há oportunidade',ic:'radar',href:'#telemetria',perfis:['moderador']}];
 const BO_TABS=['solicitacoes','nova','monitoramento','lojas','regras'];
 const ALM_TABS=['painel','procedimentos','recuperacao','eventos','zonas','incluir','centrais'];
 const modDe=id=>MODS.find(m=>m.id===id);
 const liberado=id=>{const m=modDe(id);return !!m&&m.perfis.includes(PERFIL);};
 
 let PERFIL='lojas',DONO=false,PLAT_EDIT=false,PLAT_ESC=null,NOME_EU=null,PERFIS={};
-function calcPerfil(){const p=PERFIS[MEU_ID]?.perfil;
-  PERFIL=DONO?'moderador':(PERFIL_NOME[p]?p:(PLAT_EDIT?'vigia':PLAT_ESC===false?'sentinela':'lojas'));
+function calcPerfil(){const p=PERFIS[MEU_ID]?.perfil,VP=window.VIGIA_PERFIL;
+  if(VP&&PERFIL_NOME[VP.papel]){PERFIL=VP.papel;if(VP.nome&&!NOME_EU)NOME_EU=VP.nome;if(!VP.local){MODS.find(m=>m.id==='acessos').nome='Usuários';MODS.find(m=>m.id==='acessos').desc='Liberar acessos, papel e filial de cada pessoa';}}
+  else PERFIL=DONO?'moderador':(PERFIL_NOME[p]?p:(PLAT_EDIT?'vigia':PLAT_ESC===false?'sentinela':'lojas'));
   EDITOR=PERFIL==='moderador'||PERFIL==='vigia';if(typeof assinarContatos==='function')assinarContatos();PODE=PERFIL==='sentinela'?false:PLAT_ESC;
   if(NOME_EU!=null)$('#eu').textContent=`${NOME_EU?NOME_EU+', ':''}perfil ${PERFIL_NOME[PERFIL]}`;}
 
@@ -151,12 +153,12 @@ function lerHash(){const h=decodeURIComponent((location.hash||'').slice(1));cons
 function trilha(){const m=modDe(S.view);if(!m)return '';const pl=S.view==='patrimonio'&&S.pLoja?lojaDe(S.pLoja):null;
   return `<nav class="trilha" aria-label="Você está em"><a href="#inicio">Início</a><span aria-hidden="true">›</span>${pl?`<a href="#patrimonio">${esc(m.nome)}</a><span aria-hidden="true">›</span><b>${esc(pl.nome)}</b>`:`<b>${esc(m.nome)}</b>`}</nav>`;}
 function subabas(base,tabs,atual){return `<nav class="subabas" aria-label="Seções">${tabs.map(([id,n])=>`<a href="#${base}-${id}"${atual===id?' aria-current="page"':''}>${esc(n)}</a>`).join('')}</nav>`;}
-function vInicio(){const k=contagem(),ab=k.bo+k.aj;const ms=MODS.filter(m=>m.perfis.includes(PERFIL));
+function vInicio(){const k=contagem(),ab=k.bo+k.aj;const ms=MODS.filter(m=>m.perfis.includes(PERFIL)&&(m.id!=='telemetria'||AUTHV()));
   let pend=0;for(const l of LOJAS)pend+=pendPat(l.num);
   const txt=PERFIL==='lojas'?'Abra o B.O. online para solicitar o registro de um furto ou acompanhar as solicitações da sua loja.':PERFIL==='sentinela'?'Você acompanha todos os módulos em modo de visualização. Cada módulo abre aqui mesmo.':'Escolha a frente de trabalho. Cada módulo abre aqui mesmo, sem sair do VIGIA.';
   const chab=Object.keys(CH_CAM).length+Object.keys(CH_ZONA).length;
   const prab=presList().filter(prAberta).length;
-  const cnt=m=>m.id==='preservacao'&&prab?`<span class="cnt" title="Solicitações de preservação em aberto">${prab}</span>`:m.id==='registros'&&chab?`<span class="cnt" title="Chamados de manutenção abertos">${chab}</span>`:m.id==='bo'&&ab?`<span class="cnt" title="Solicitações em aberto">${ab}</span>`:m.id==='patrimonio'&&pend?`<span class="cnt" title="Pendências do patrimônio: chamados de câmera ou zona abertos e linhas da ficha na triagem">${pend}</span>`:'';
+  const cnt=m=>m.id==='preservacao'&&prab?`<span class="cnt" title="Solicitações de preservação em aberto">${prab}</span>`:m.id==='registros'&&chab?`<span class="cnt" title="Chamados de manutenção abertos">${chab}</span>`:m.id==='acessos'&&AUTHV()&&Object.values(USU).some(u=>u.status==='pendente')?`<span class="cnt" title="Pedidos de acesso aguardando liberação">${Object.values(USU).filter(u=>u.status==='pendente').length}</span>`:m.id==='bo'&&ab?`<span class="cnt" title="Solicitações em aberto">${ab}</span>`:m.id==='patrimonio'&&pend?`<span class="cnt" title="Pendências do patrimônio: chamados de câmera ou zona abertos e linhas da ficha na triagem">${pend}</span>`:'';
   return `<h2 class="tit">Módulos</h2><p class="sub">${txt}</p>
   <div class="mods">${ms.map(m=>`<a class="mbtn" href="${m.href}">${IC[m.ic]}<span class="tx"><b>${esc(m.nome)}</b><small>${esc(m.desc)}</small>${m.obra?'<span class="obra" style="align-self:flex-start;margin-top:4px">Em construção</span>':''}</span><span class="fim">${cnt(m)}${IC.seta}</span></a>`).join('')}</div>`;}
 function vObra(id){const m=modDe(id);const T={
@@ -916,7 +918,7 @@ function dirCalc(){const o={};for(const p of ativos()){const a=posAtual(p);(o[a.
 const dirLoja=l=>(RETAG()&&PES_ST==='ok'?dirCalc():(DIR.lojas||{}))[l]||[];
 let DIR_T=null;
 function sincDir(){if(!EDITOR||!DB||PES_ST!=='ok'||DIR_ST!=='ok')return;clearTimeout(DIR_T);DIR_T=setTimeout(async()=>{const novo=dirCalc();
-  if(JSON.stringify(novo)===JSON.stringify(DIR.lojas||{}))return;try{await DB.collection('diretorio').doc('atual').set({lojas:novo,atualizadoEm:new Date().toISOString(),atualizadoPor:MEU_ID});}catch(e){}},400);}
+  const can=o=>JSON.stringify(Object.keys(o||{}).sort().map(k=>[k,(o[k]||[]).map(p=>[p.id,p.nome,p.cargo,p.telefone||'',p.email||''])]));if(can(novo)===can(DIR.lojas))return;try{await DB.collection('diretorio').doc('atual').set({lojas:novo,atualizadoEm:new Date().toISOString(),atualizadoPor:MEU_ID});}catch(e){}},400);}
 function assinarContatos(){if(PES_ASS||!DB||!RETAG())return;PES_ASS=true;
   DB.collection('contatos').onSnapshot(s=>{const O={};s.docs.forEach(d=>{if(d.exists)O[d.id]=d.data();});PES=O;PES_ST='ok';render();sincDir();const dk=$('#dlg2 [data-kdlg]');if($('#dlg2').open&&dk&&S.kModo==='ver'&&S.kAtual&&PES[S.kAtual])abrirPes(S.kAtual);},()=>{PES_ST='erro';render();});}
 const fotoSrc=l=>{const f=DIRF[l];return f&&f.id?imgSrc({imagem:f}):'';};
@@ -1221,20 +1223,81 @@ function vAcessos(){const ids=Object.keys(PERFIS);
   <section class="bloco" data-keep><header><h3>Atribuir perfil</h3><p>Busque a pessoa pelo nome e escolha o perfil.</p></header><div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px"><input id="pBusca" placeholder="Nome da pessoa" autocomplete="off" aria-label="Buscar pessoa"><div id="pRes"></div></div></section>
   <h3 style="font-size:15px;margin:18px 0 8px">Perfis atribuídos</h3>
   ${ids.length?`<div class="tw"><table><thead><tr><th>Pessoa</th><th>Perfil</th><th>Desde</th><th></th></tr></thead><tbody>${ids.map(id=>`<tr><td><span data-uid="${esc(id)}">${esc(NOMES[id]||'')}</span></td><td><select data-perfil="${esc(id)}" aria-label="Perfil">${Object.keys(PERFIL_NOME).map(k=>`<option value="${k}"${PERFIS[id].perfil===k?' selected':''}>${PERFIL_NOME[k]}</option>`).join('')}</select></td><td>${fDH(PERFIS[id].em)}</td><td class="n"><button class="btn lnk" data-a="p-rem" data-v="${esc(id)}">Remover</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="vazio">Nenhum perfil atribuído ainda.</div>'}
-  <p class="lgpd" style="margin-top:14px" id="nota-perfis">O perfil define o que cada pessoa vê e faz nas telas, e as regras do Firebase (arquivo firestore.rules) aplicam o mesmo perfil na gravação. As pessoas aparecem na busca depois do primeiro acesso ao VIGIA.</p>
+  <p class="lgpd" style="margin-top:14px" id="nota-perfis">Modo local (teste neste navegador). Com o Firebase ligado, esta tela vira Usuários: cada pessoa solicita acesso com e-mail e senha e o Moderador aprova, define o papel e a filial.</p>
   <section class="bloco" style="margin-top:14px"><header><h3>Cópia de segurança dos dados</h3><p>Exporta ou restaura em um arquivo JSON tudo o que está no VIGIA, menos os dados pessoais dos solicitantes do B.O. online. Guarde o arquivo em local restrito: ele não deve ir para o GitHub.</p></header><div class="linha-acoes" style="padding:14px 16px"><button class="btn" data-a="bkp-exp">Exportar cópia (.json)</button><label class="btn" style="cursor:pointer">Restaurar cópia<input type="file" accept=".json,application/json" data-bkp hidden></label><span class="res ${BKP.cls||''}">${esc(BKP.txt||'')}</span></div></section>`;}
 const COLS_BKP=['solicitacoes','monitoramento','perfis','alarmes','alarmes_manual','alarmes_zonas','config','patrimonio','registros','chamados','contatos','diretorio','preservacao'];const BKP={};
 async function exportarBackup(){const out={sistema:'VIGIA',versao:1,geradoEm:new Date().toISOString(),docs:{}};
   for(const c of COLS_BKP){const s=await DB.collection(c).get();s.docs.forEach(d=>{if(d.exists)out.docs[c+'/'+d.id]=d.data();});}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download=`vigia-copia-${HOJE}.json`;document.body.appendChild(a);a.click();a.remove();return Object.keys(out.docs).length;}
 async function restaurarBackup(file){const j=JSON.parse(await file.text());if(j.sistema!=='VIGIA'||!j.docs)throw new Error('formato');let n=0;
-  for(const [p,d] of Object.entries(j.docs)){const i=p.lastIndexOf('/'),c=p.slice(0,i);if(!COLS_BKP.includes(c))continue;await DB.collection(c).doc(p.slice(i+1)).set(d);n++;}return n;}
+  for(const [p,d] of Object.entries(j.docs)){const i=p.lastIndexOf('/'),c=p.slice(0,i);if(!COLS_BKP.includes(c)||(c==='perfis'&&AUTHV()))continue;await DB.collection(c).doc(p.slice(i+1)).set(d);n++;}return n;}
 async function buscarPessoas(q){const el=$('#pRes');if(!el||!USER||!USER.search)return;let hs=[];try{hs=await USER.search(q);}catch(e){}
   if(!$('#pRes'))return;
   el.innerHTML=hs.length?hs.map(h=>`<div class="linha-acoes" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span><b data-nome></b> ${PERFIS[h.id]?`<span class="tag">${esc(PERFIL_NOME[PERFIS[h.id].perfil]||'')}</span>`:''}</span><span class="linha-acoes"><select data-novo="${esc(h.id)}" aria-label="Perfil">${Object.keys(PERFIL_NOME).map(k=>`<option value="${k}"${k===(PERFIS[h.id]?.perfil||'lojas')?' selected':''}>${PERFIL_NOME[k]}</option>`).join('')}</select><button class="btn pri peq" data-a="p-add" data-v="${esc(h.id)}">Atribuir</button></span></div>`).join(''):'<p class="res">Ninguém encontrado com esse nome.</p>';
   el.querySelectorAll('[data-nome]').forEach((b,i)=>{b.textContent=hs[i].name||'Sem nome';if(hs[i].name)NOMES[hs[i].id]=hs[i].name;});}
 async function setPerfil(id,p){try{await DB.collection('perfis').doc(id).set({perfil:p,em:new Date().toISOString(),por:MEU_ID});document.activeElement?.blur?.();toast(`Perfil ${PERFIL_NOME[p]} atribuído.`);}
   catch(e){toast(e?.code==='not_granted'?'Seu perfil não pode alterar perfis de acesso.':'Não foi possível salvar. Tente de novo.');}}
+
+/* ===== Usuários (liberação de acesso, igual ao S.E.N.N.A.) e Acessos (contador de uso) ===== */
+let USU={},USU_ST='carregando';S.uf='';S.tper='30';
+const AUTHV=()=>!!(window.VIGIA_PERFIL&&!window.VIGIA_PERFIL.local);
+const filialEu=()=>{const f=window.VIGIA_PERFIL?.filial;return Number.isInteger(+f)&&+f>0?+f:null;};
+const PAP_DESC={lojas:'Lojas: faz o B.O. online (etapa 1) e consulta os cartões das lojas. Com filial, o B.O. já abre na loja dele e ele acompanha só os da própria filial; sem filial, só os que ele mesmo enviou.',sentinela:'Sentinela: vê todos os módulos sem alterar nada.',vigia:'Vigia: faz os registros e atualiza os dados de todos os módulos. Não vê Usuários nem Acessos.',moderador:'Moderador: faz tudo, libera acessos e vê o contador de Acessos.'};
+const ST_USU={pendente:'warn',aprovado:'ok',bloqueado:'err'},ST_TAGU={pendente:'a',aprovado:'ok',bloqueado:'c'};
+function vUsuarios(){const L=Object.entries(USU).map(([id,u])=>({...u,id})),pend=L.filter(u=>u.status==='pendente').length;
+  const f=S.uf,V=L.filter(u=>!f||u.status===f).sort((a,b)=>(a.status==='pendente'?0:1)-(b.status==='pendente'?0:1)||String(b.criadoEm||'').localeCompare(String(a.criadoEm||'')));
+  const op=(v,t,c)=>`<option value="${esc(v)}"${String(c)===String(v)?' selected':''}>${esc(t)}</option>`;
+  return `<h2 class="tit">Usuários</h2><p class="sub">Quem pede acesso entra como <b>Lojas</b>, pendente, e só vê dados depois que o Moderador aprova. Bloquear corta o acesso na hora, mesmo com a página aberta. A senha é de cada pessoa: para trocar, ela usa "Esqueci a senha" na tela de entrada.</p>
+  <div class="kpis">${Object.keys(PAP_DESC).map(k=>`<div class="kpi"><b style="font-size:19px">${PERFIL_NOME[k]}</b><span>${esc(PAP_DESC[k].replace(/^[^:]+: /,''))}</span></div>`).join('')}</div>
+  <div class="filtros"><label>Mostrar<select data-uf>${op('','Todos',f)}${op('pendente','Pendentes',f)}${op('aprovado','Aprovados',f)}${op('bloqueado','Bloqueados',f)}</select></label>${pend?`<span class="tag a" style="align-self:center">${pend} aguardando liberação</span>`:''}</div>
+  ${USU_ST!=='ok'?`<div class="vazio">${USU_ST==='erro'?'Não foi possível ler os usuários. Confira se as regras novas do firestore.rules foram publicadas.':'Lendo os usuários…'}</div>`:V.length?`<div class="tw"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Pedido em</th><th>Situação</th><th>Papel</th><th>Filial</th><th>Ações</th></tr></thead><tbody>${V.map(u=>{const eu=u.id===MEU_ID,dis=eu?' disabled':'';
+    return `<tr><td><b>${esc(u.nome||'—')}</b>${eu?' <small style="color:var(--muted)">(você)</small>':''}</td><td>${esc(u.email||'')}</td><td>${u.criadoEm?fDH(u.criadoEm):'—'}</td><td><span class="tag ${ST_TAGU[u.status]||''}">${esc(u.status||'pendente')}</span></td>
+    <td><select data-upapel="${esc(u.id)}"${dis} aria-label="Papel de ${esc(u.nome||u.email)}">${Object.keys(PERFIL_NOME).map(k=>op(k,PERFIL_NOME[k],u.papel||'lojas')).join('')}</select></td>
+    <td><select data-ufilial="${esc(u.id)}"${dis} aria-label="Filial de ${esc(u.nome||u.email)}">${op('','—',u.filial||'')}${LOJAS.slice().sort((a,b)=>a.num-b.num).map(l=>op(l.num,`${l.num} · ${l.nome}`,u.filial||'')).join('')}</select>${(u.papel||'lojas')==='lojas'&&u.status==='aprovado'&&!u.filial?' <span class="tag a">sem filial</span>':''}</td>
+    <td style="white-space:nowrap">${eu?'<span style="color:var(--muted);font-size:13px">—</span>':u.status==='aprovado'?`<button class="btn peq perigo" data-a="ust" data-v="${esc(u.id)}|bloqueado">Bloquear</button>`:u.status==='bloqueado'?`<button class="btn peq" data-a="ust" data-v="${esc(u.id)}|aprovado">Desbloquear</button>`:`<button class="btn peq pri" data-a="ust" data-v="${esc(u.id)}|aprovado">Aprovar</button> <button class="btn peq perigo" data-a="ust" data-v="${esc(u.id)}|bloqueado">Recusar</button>`}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="vazio">Ninguém com esse filtro.</div>'}
+  <p class="lgpd" style="margin-top:14px">O primeiro Moderador é liberado direto no Firebase (Firestore › usuarios › o seu documento: status aprovado e papel moderador). Daqui para frente, os acessos são liberados nesta tela.</p>
+  ${vBackup()}`;}
+async function salvarUsu(id,mud,ok){try{await DB.collection('usuarios').doc(id).update({...mud,atualizadoEm:new Date().toISOString(),atualizadoPor:MEU_ID});toast(ok);}catch(e){toast(e?.code==='not_granted'?'Só o Moderador altera usuários.':'Não foi possível salvar. Tente de novo.');refazReg();}}
+function vBackup(){return `<section class="bloco" style="margin-top:14px"><header><h3>Cópia de segurança dos dados</h3><p>Exporta ou restaura em um arquivo JSON tudo o que está no VIGIA, menos os dados pessoais dos solicitantes do B.O. online e os usuários. Guarde o arquivo em local restrito: ele não deve ir para o GitHub.</p></header><div class="linha-acoes" style="padding:14px 16px"><button class="btn" data-a="bkp-exp">Exportar cópia (.json)</button><label class="btn" style="cursor:pointer">Restaurar cópia<input type="file" accept=".json,application/json" data-bkp hidden></label><span class="res ${BKP.cls||''}">${esc(BKP.txt||'')}</span></div></section>`;}
+
+/* --- Acessos: contador de uso (mesma lógica do S.E.N.N.A.) --- */
+let TEL={docs:[],ini:null,st:'',err:''};
+const MODS_TEL=()=>MODS.filter(m=>!['acessos','telemetria'].includes(m.id)&&!m.obra);
+const diaISO=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+function perTel(){const h=new Date(),n=+S.tper,i=new Date(h.getTime()-(n-1)*864e5);return {ini:diaISO(i),fim:diaISO(h),n};}
+async function lerTel(){const p=perTel();if(TEL.st==='lendo'||(TEL.ini===p.ini&&TEL.st==='ok'))return;TEL.st='lendo';
+  try{const q=await DB.collection('acessos').where('dia','>=',p.ini).get();TEL={docs:q.docs.map(d=>d.data()),ini:p.ini,st:'ok'};}catch(e){TEL={docs:[],ini:p.ini,st:'erro',err:e?.code||''};}
+  if(S.view==='telemetria')refazReg();}
+function vTelemetria(){if(!window.VIGIA_CONTAR)return `<h2 class="tit">Acessos</h2><div class="vazio">O contador de acessos funciona no VIGIA com login (endereço do GitHub, com o Firebase ligado). Sem login não há o que contar.</div>`;
+  const p=perTel();if(TEL.ini!==p.ini&&TEL.st!=='lendo')setTimeout(lerTel,0);
+  const op=(v,t)=>`<option value="${v}"${S.tper===v?' selected':''}>${t}</option>`;
+  const head=`<h2 class="tit">Acessos</h2><p class="sub">Quem usa cada módulo do VIGIA, quando e onde há oportunidade. Acesso é abrir um módulo; voltar ao mesmo módulo em menos de 5 minutos não conta de novo. Uso é ficar 1 minuto ou mais com a tela à vista.</p>
+  <div class="filtros"><label>Período<select data-tper>${op('7','Últimos 7 dias')}${op('30','Últimos 30 dias')}${op('90','Últimos 90 dias')}</select></label></div>`;
+  if(TEL.st!=='ok')return head+`<div class="vazio">${TEL.st==='erro'?`Não foi possível ler os acessos${TEL.err?` (${esc(TEL.err)})`:''}. Confira se as regras novas do firestore.rules foram publicadas.`:'Lendo os acessos…'}</div>`;
+  const D=TEL.docs.filter(d=>d.dia>=p.ini&&d.dia<=p.fim),R=D.flatMap(d=>Object.entries(d.m||{}).filter(([k])=>!['acessos','telemetria'].includes(k)).map(([k,x])=>({mod:k,uid:d.uid,nome:d.nome,papel:d.papel,filial:d.filial,dia:d.dia,n:x.n||0,u:Math.min(x.u||0,x.n||0)})));
+  if(!R.length)return head+'<div class="vazio">Nenhum acesso registrado neste período. A contagem começa quando esta versão entra no ar.</div>';
+  const sum=(L,k)=>L.reduce((t,x)=>t+x[k],0),dist=(L,f)=>new Set(L.map(f)).size,n=sum(R,'n'),aprov=Object.values(USU).filter(u=>u.status==='aprovado');
+  const quemVe=(papel,mod)=>{const m=modDe(mod);return !!m&&m.perfis.includes(papel);};
+  const nomeM=k=>modDe(k)?.nome||k,nomeP=id=>USU[id]?.nome||USU[id]?.email||(D.find(d=>d.uid===id)||{}).nome||'Usuário removido';
+  const pm=MODS_TEL().map(m=>{const x=R.filter(r=>r.mod===m.id),nn=sum(x,'n'),pb=aprov.filter(u=>quemVe(u.papel||'lojas',m.id)).length,us=dist(x,r=>r.uid),uso=nn?sum(x,'u')/nn:null,top=[...new Set(x.map(r=>r.uid))].map(id=>[id,sum(x.filter(r=>r.uid===id),'n')]).sort((a,b)=>b[1]-a[1])[0];
+    const ult=x.map(r=>r.dia).sort().pop()||null;let lt=['','Uso em dia','ok'];
+    if(!nn)lt=pb?['','Ninguém abriu','c']:['','Sem público','']; else if(nn>=10&&uso<.4)lt=['','Entra e sai','a']; else if(pb>=4&&top&&top[1]/nn>=.7)lt=['','Depende de uma pessoa','a']; else if(pb>=4&&us/pb<.25)lt=['','Pouco alcance','a'];
+    return {m,nn,pb,us,uso,ult,lt};}).sort((a,b)=>b.nn-a.nn);
+  const pp=[...new Set(R.map(r=>r.uid))].map(id=>{const x=R.filter(r=>r.uid===id),mods=[...new Set(x.map(r=>r.mod))].map(k=>[k,sum(x.filter(r=>r.mod===k),'n')]).sort((a,b)=>b[1]-a[1]);return {id,papel:x[0].papel,filial:x[0].filial,n:sum(x,'n'),d:dist(x,r=>r.dia),u:sum(x,'u'),mods,ult:x.map(r=>r.dia).sort().pop()};}).sort((a,b)=>b.n-a.n);
+  const usaram=new Set(pp.map(x=>x.id)),fora=aprov.filter(u=>!usaram.has(Object.keys(USU).find(k=>USU[k]===u)));
+  const H={};D.forEach(d=>Object.entries(d.h||{}).forEach(([h,v])=>H[+h]=(H[+h]||0)+v));const hs=Array.from({length:24},(_,i)=>i).filter(h=>h>=6&&h<=22),mh=Math.max(1,...hs.map(h=>H[h]||0));
+  const dias=[];for(let i=0;i<p.n;i++)dias.push(diaISO(new Date(new Date(p.ini+'T12:00:00').getTime()+i*864e5)));const pd={};R.forEach(r=>pd[r.dia]=(pd[r.dia]||0)+r.n);const md=Math.max(1,...dias.map(d=>pd[d]||0));
+  const uteis=dias.filter(d=>{const w=new Date(d+'T12:00:00').getDay();return w>0&&w<6;}).length;
+  const kp=(cls,v,t)=>`<div class="kpi ${cls}"><b>${v}</b><span>${t}</span></div>`;
+  return head+`<div class="kpis">${kp('l',n,'acessos a módulos')}${kp('',uteis?(sum(R.filter(r=>{const w=new Date(r.dia+'T12:00:00').getDay();return w>0&&w<6;}),'n')/uteis).toFixed(1).replace('.',','):'—','acessos por dia útil')}${kp('',`${pp.length}`,`pessoas usaram${aprov.length?`, de ${aprov.length} aprovadas`:''}`)}${kp('',`${pm.filter(x=>x.nn).length} de ${pm.length}`,'módulos abertos')}${kp(pm.filter(x=>x.lt[2]==='c'||x.lt[2]==='a').length?'a':'',pm.filter(x=>x.lt[2]==='c'||x.lt[2]==='a').length,'pontos para olhar')}</div>
+  <h3 style="font-size:15px;margin:4px 0 8px">Por módulo</h3>
+  <div class="tw"><table><thead><tr><th>Módulo</th><th class="n">Acessos</th><th class="n">Pessoas</th><th class="n">Com acesso</th><th class="n">Ficaram 1 min ou mais</th><th>Último acesso</th><th>Leitura</th></tr></thead><tbody>${pm.map(x=>`<tr><td><b>${esc(x.m.nome)}</b></td><td class="n">${x.nn||'—'}</td><td class="n">${x.us||'—'}</td><td class="n">${x.pb||'—'}</td><td class="n">${x.uso==null?'—':pct(Math.round(x.uso*100),100)}</td><td>${x.ult?fD(x.ult):'—'}</td><td><span class="tag ${x.lt[2]}">${esc(x.lt[1])}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="cols2" style="margin-top:14px"><section class="bloco"><header><h3>Acessos por dia (últimos 14)</h3></header><div class="prmes">${dias.slice(-14).map(d=>`<div class="pm" style="min-width:22px"><span class="pm-b" style="width:14px" title="${fD(d)}: ${pd[d]||0}"><i style="height:${((pd[d]||0)/md*100).toFixed(1)}%;background:var(--laranja)"></i></span><small>${d.slice(8,10)}</small></div>`).join('')}</div></section>
+  <section class="bloco"><header><h3>Horário de maior uso</h3></header><div class="prmes">${hs.map(h=>`<div class="pm" style="min-width:22px"><span class="pm-b" style="width:14px" title="${h}h: ${H[h]||0}"><i style="height:${((H[h]||0)/mh*100).toFixed(1)}%;background:var(--info)"></i></span><small>${h}h</small></div>`).join('')}</div></section></div>
+  <h3 style="font-size:15px;margin:18px 0 8px">Quem usa</h3>
+  <div class="tw"><table><thead><tr><th>Pessoa</th><th>Papel</th><th>Filial</th><th class="n">Acessos</th><th class="n">Dias</th><th class="n">1 min ou mais</th><th>Último</th><th>Módulos mais usados</th></tr></thead><tbody>${pp.map(x=>`<tr><td><b>${esc(nomeP(x.id))}</b></td><td>${esc(PERFIL_NOME[x.papel]||x.papel||'')}</td><td>${x.filial?esc(lojaDe(x.filial)?.nome||x.filial):'—'}</td><td class="n">${x.n}</td><td class="n">${x.d}</td><td class="n">${pct(x.u,x.n)}</td><td>${fD(x.ult)}</td><td style="white-space:normal">${esc(x.mods.slice(0,3).map(([k,v])=>`${nomeM(k)} ${v}`).join(', '))}</td></tr>`).join('')}</tbody></table></div>
+  ${fora.length?`<h3 style="font-size:15px;margin:18px 0 8px">Aprovados que não usaram nenhum módulo <span class="tag a">${fora.length}</span></h3><div class="tw"><table><tbody>${fora.map(u=>`<tr><td><b>${esc(u.nome||u.email)}</b></td><td>${esc(PERFIL_NOME[u.papel]||'Lojas')}</td><td>${u.filial?esc(lojaDe(u.filial)?.nome||u.filial):'—'}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <p class="lgpd" style="margin-top:14px">Use para melhorar o VIGIA e treinar quem precisa. Número de acessos não mede desempenho de ninguém. Vale avisar a equipe de que os acessos são registrados.</p>`;}
 
 /* ===== render e navegação ===== */
 let FORCAR=false;
@@ -1246,13 +1309,13 @@ function render(){renderPlaca();renderRadar();
   if(bo)renderAbas();
   if(bo&&S.tab==='nova'&&document.getElementById('fSol')){atualizarNomes();return;}
   const ae=document.activeElement;if(!FORCAR&&ae&&ae!==document.body&&ae.closest&&ae.closest('#app [data-keep]'))return;
-  const V={inicio:vInicio,radar:vRadar,alarmes:vAlarmes,patrimonio:vPatrimonio,acessos:vAcessos,registros:vRegistros,chamados:vChamados,contatos:vContatos,preservacao:vPreservacao};
+  const V={inicio:vInicio,radar:vRadar,alarmes:vAlarmes,patrimonio:vPatrimonio,acessos:()=>AUTHV()?vUsuarios():vAcessos(),telemetria:vTelemetria,registros:vRegistros,chamados:vChamados,contatos:vContatos,preservacao:vPreservacao};
   const corpo=!ok?vBloqueado():bo?({solicitacoes:vLista,nova:vNova,monitoramento:vMonit,lojas:vLojas,regras:vRegras})[S.tab]():V[v]?V[v]():vObra(v);
   $('#app').innerHTML=trilha()+corpo;
   if(bo&&S.tab==='nova')ligarForm();
   nomes([...lista().map(s=>s.enviadoPor),...(v==='acessos'?Object.keys(PERFIS):[]),...(v==='patrimonio'&&S.pLoja?(PAT[S.pLoja]?.decisoes||[]).map(x=>x.por):[])].filter(Boolean));}
 function refazReg(){FORCAR=true;render();FORCAR=false;}
-function trocarTela(){const app=$('#app');app.innerHTML='';FORCAR=true;render();FORCAR=false;app.classList.remove('entra');void app.offsetWidth;app.classList.add('entra');window.scrollTo(0,0);}
+function trocarTela(){window.VIGIA_CONTAR?.(S.view);const app=$('#app');app.innerHTML='';FORCAR=true;render();FORCAR=false;app.classList.remove('entra');void app.offsetWidth;app.classList.add('entra');window.scrollTo(0,0);}
 function irPara(tab){const h='#bo-'+tab;if(location.hash===h){S.view='bo';S.tab=tab;trocarTela();}else location.hash=h;}
 window.addEventListener('hashchange',()=>{lerHash();trocarTela();});
 
@@ -1264,6 +1327,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='mais'){S.alim+=200;render();return;}
   if(a==='limpaf'){S.af={loja:'',cat:'',de:'',ate:''};S.alim=200;render();return;}
   if(a==='patloja'){location.hash='#patrimonio-'+t.dataset.v;return;}
+  if(a==='ust'){const [id,st]=t.dataset.v.split('|');salvarUsu(id,{status:st},st==='aprovado'?'Acesso liberado.':'Acesso bloqueado.');return;}
   if(a==='p-add'){const id=t.dataset.v,sel=[...document.querySelectorAll('[data-novo]')].find(s=>s.dataset.novo===id);if(sel)setPerfil(id,sel.value);return;}
   if(a==='bkp-exp'){if(PERFIL!=='moderador'||!DB)return;BKP.txt='Gerando a cópia…';BKP.cls='';refazReg();exportarBackup().then(n=>{BKP.txt=`Cópia gerada com ${n} documentos.`;BKP.cls='ok';refazReg();},()=>{BKP.txt='Não foi possível gerar a cópia.';BKP.cls='erro';refazReg();});return;}
   if(a==='p-rem'){DB&&DB.collection('perfis').doc(t.dataset.v).delete().then(()=>toast('Perfil removido.'),err=>toast(err?.code==='not_granted'?'Seu perfil não pode alterar perfis de acesso.':'Não foi possível remover.'));return;}
@@ -1302,6 +1366,10 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.af!=null){S.af[t.dataset.af]=t.value;S.alim=200;FORCAR=true;render();FORCAR=false;return;}
   if(t.dataset.cent!=null){salvarCentral(t.dataset.cent,t.value);return;}
   if(t.dataset.perfil!=null){setPerfil(t.dataset.perfil,t.value);return;}
+  if(t.dataset.uf!=null){S.uf=t.value;refazReg();return;}
+  if(t.dataset.tper!=null){S.tper=t.value;TEL.ini=null;TEL.st='';refazReg();return;}
+  if(t.dataset.upapel!=null){const u=USU[t.dataset.upapel];salvarUsu(t.dataset.upapel,{papel:t.value},`Papel ${PERFIL_NOME[t.value]} salvo${t.value==='lojas'&&!u?.filial?'. Defina a filial':''}.`);return;}
+  if(t.dataset.ufilial!=null){salvarUsu(t.dataset.ufilial,{filial:t.value?+t.value:null},t.value?`Filial ${t.value} salva.`:'Filial retirada.');return;}
   if(t.dataset.imp){const f=t.files&&t.files[0];if(!f)return;const k=t.dataset.imp;IMP[k]={txt:`Lendo ${f.name}…`,cls:''};FORCAR=true;render();FORCAR=false;
     try{if(!DB)throw new Error('semdb');
       if(k==='ficha'){const r=await importarFicha(f);IMP[k]={cls:r.erro?'erro':'ok',txt:r.txt};}
@@ -1381,9 +1449,9 @@ function guia(compacta){return `<section class="guia"><header><h3>Boletim de oco
 function vRegras(){return `<h2 class="tit">Quando solicitar</h2><p class="sub">A regra que o formulário aplica. Quando a resposta da loja cai num dos casos de “não solicite”, o envio é bloqueado e a orientação aparece no lugar.</p>${guia(false)}`;}
 
 /* --- formulário (Etapa 1) --- */
-function novoRasc(){const r={};for(const q of Q)r[q.k]=q.padrao||'';r.loja=S.loja||'';return r;}
+function novoRasc(){const r={};for(const q of Q)r[q.k]=q.padrao||'';r.loja=(PERFIL==='lojas'&&filialEu())||S.loja||'';return r;}
 function campo(q){const r=RASC,v=r[q.k]??'',id='f_'+q.k,rot=`<span><span class="nq">${q.n}</span>${esc(q.t)} <span class="obr" aria-hidden="true">*</span></span>`;let inp='';
-  if(q.tipo==='loja')inp=`<select id="${id}" name="${q.k}" required><option value="">Selecione a loja</option>${LOJAS_AZ.map(l=>`<option value="${l.num}"${String(v)===String(l.num)?' selected':''}>${esc(l.nome)} (filial ${l.num})</option>`).join('')}</select>`;
+  if(q.tipo==='loja')inp=`<select id="${id}" name="${q.k}" required>${PERFIL==='lojas'&&filialEu()?'':'<option value="">Selecione a loja</option>'}${(PERFIL==='lojas'&&filialEu()?LOJAS_AZ.filter(l=>l.num===filialEu()):LOJAS_AZ).map(l=>`<option value="${l.num}"${String(v)===String(l.num)?' selected':''}>${esc(l.nome)} (filial ${l.num})</option>`).join('')}</select>`;
   else if(q.tipo==='nome')inp=`<input id="${id}" name="${q.k}" maxlength="120" autocomplete="name" list="nomesLoja" value="${esc(v)}" required><datalist id="nomesLoja"></datalist>`;
   else if(q.tipo==='uf')inp=`<select id="${id}" name="${q.k}" required><option value="">Selecione</option>${UFS.map(u=>`<option${v===u?' selected':''}>${u}</option>`).join('')}</select>`;
   else if(q.tipo==='data')inp=`<input id="${id}" type="date" name="${q.k}" max="${HOJE}" value="${esc(v)}" required>`;
@@ -1551,11 +1619,16 @@ async function ligar(){
   if(!DB){ST.sol='semdb';ALR_ST='semdb';REG_ST='semdb';CH_ST='semdb';PES_ST='semdb';DIR_ST='semdb';PRES_ST='semdb';render();return;}
   try{USER=await window.claude.use('user');if(USER){MEU_ID=await USER.id();PLAT_ESC=await USER.can('data.write');PLAT_EDIT=await USER.canEdit();DONO=await USER.isOwner();const me=await USER.me();NOME_EU=me?.name||'';calcPerfil();render();}}catch(e){}
   const t=setTimeout(()=>{if(ST.sol==='carregando'){ST.sol='erro';ST.cod='sem resposta';render();}},10000);
-  DB.collection('solicitacoes').onSnapshot(snap=>{clearTimeout(t);const O={};snap.docs.forEach(d=>{if(d.exists)O[d.id]={...d.data(),id:d.id};});SOL=O;ST.sol='ok';render();},
+  const LOJA=AUTHV()&&PERFIL==='lojas',FIL=filialEu();window.VIGIA_CONTAR?.(S.view);
+  const qSol=LOJA?(FIL?DB.collection('solicitacoes').where('loja','==',FIL):DB.collection('solicitacoes').where('enviadoPor','==',MEU_ID)):DB.collection('solicitacoes');
+  qSol.onSnapshot(snap=>{clearTimeout(t);const O={};snap.docs.forEach(d=>{if(d.exists)O[d.id]={...d.data(),id:d.id};});SOL=O;ST.sol='ok';render();},
     err=>{clearTimeout(t);ST.sol='erro';ST.cod=(err&&err.code)||'';render();});
-  DB.collection('monitoramento').onSnapshot(snap=>{const B={};snap.docs.forEach(d=>{if(d.exists)B[d.id]=d.data();});MON=B;render();if(ATUAL&&$('#dlg').open&&!document.activeElement?.closest?.('#fMon'))abrir(ATUAL);},()=>{});
+  if(!LOJA||FIL)(LOJA?DB.collection('monitoramento').where('loja','==',FIL):DB.collection('monitoramento')).onSnapshot(snap=>{const B={};snap.docs.forEach(d=>{if(d.exists)B[d.id]=d.data();});MON=B;render();if(ATUAL&&$('#dlg').open&&!document.activeElement?.closest?.('#fMon'))abrir(ATUAL);},()=>{});
   const docs=s=>{const O={};s.docs.forEach(d=>{if(d.exists)O[d.id]=d.data();});return O;};
-  DB.collection('perfis').onSnapshot(s=>{PERFIS=docs(s);calcPerfil();render();},()=>{});
+  if(LOJA){DB.collection('diretorio').doc('atual').onSnapshot(d=>{DIR=d.exists?d.data():{};DIR_ST='ok';render();},()=>{DIR_ST='erro';render();});
+    DB.collection('diretorio').doc('fotos').onSnapshot(d=>{DIRF=d.exists?(d.data().lojas||{}):{};render();},()=>{});ALR_ST='ok';REG_ST='ok';PRES_ST='ok';return;}
+  if(AUTHV()){if(PERFIL==='moderador')DB.collection('usuarios').onSnapshot(s=>{USU=docs(s);USU_ST='ok';Object.entries(USU).forEach(([id,u])=>{if(u.nome)NOMES[id]=u.nome;});render();},()=>{USU_ST='erro';render();});}
+  else DB.collection('perfis').onSnapshot(s=>{PERFIS=docs(s);calcPerfil();render();},()=>{});
   DB.collection('alarmes').onSnapshot(s=>{LOTES=docs(s);ALR_ST='ok';montarAlarmes();render();},()=>{ALR_ST='erro';render();});
   DB.collection('alarmes_manual').onSnapshot(s=>{MANU=docs(s);montarAlarmes();render();},()=>{});
   DB.collection('alarmes_zonas').onSnapshot(s=>{ZDOCS=docs(s);montarZonas();render();},()=>{});

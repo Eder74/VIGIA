@@ -1,22 +1,19 @@
 /* VIGIA - configuração.
    Este arquivo vai para o GitHub: não coloque senha nenhuma aqui.
-   A configuração web do Firebase não é senha; o acesso é controlado pelo login e pelas regras (firestore.rules). */
+   A configuração web do Firebase não é senha; o acesso é controlado pelo login e pelas regras (firestore.rules).
+   As senhas das pessoas ficam no Firebase Authentication, nunca no VIGIA. */
 window.VIGIA_CONFIG = {
-  // 'local'    : testa no próprio navegador, sem login (os dados ficam só neste computador).
-  // 'firebase' : uso real pela equipe, com login e perfis.
-  backend: 'local',
+  // 'firebase' : uso real pela equipe, com login por e-mail e senha e liberação pelo Moderador (igual ao S.E.N.N.A.).
+  // 'local'    : só para testar as telas; os dados ficam no navegador de quem abriu e não são vistos por mais ninguém.
+  backend: 'firebase',
 
   local: { nome: 'Moderador (modo local)' },
 
-  // Login usado no modo 'firebase': 'microsoft' (conta corporativa) ou 'google'.
-  login: 'microsoft',
-  microsoftTenant: '',                  // opcional: ID do locatário Microsoft da empresa
+  // Só aceita pedido de acesso com e-mail deste domínio. Deixe '' para aceitar qualquer e-mail.
   dominioPermitido: 'lojadomecanico.com.br',
 
-  // E-mails que são sempre Moderador (dono do VIGIA). Os demais perfis são dados na tela Perfis de acesso.
-  donos: ['seu.email@lojadomecanico.com.br'],
-
-  // Copie do console do Firebase: Configurações do projeto > Seus apps > App da Web.
+  // Copie do console do projeto Firebase do VIGIA (não o do S.E.N.N.A.):
+  // Configurações do projeto > Seus apps > App da Web.
   firebase: {
     apiKey: '',
     authDomain: '',

@@ -345,10 +345,3 @@ form[data-tipo="saida"] .so-outro{display:none!important}
 .pii div{font-size:14px}.pii small{display:block;color:var(--muted);font-size:12px;font-weight:600}
 .trava{margin:0 16px 14px;padding:10px 12px;border-radius:10px;background:var(--info-bg);color:var(--info);font-size:13.5px}
 @media (max-width:760px){.guia .cols{grid-template-columns:1fr}.guia .col+.col{border-left:0;border-top:1px solid var(--line)}.pii{grid-template-columns:1fr 1fr}}
-/* login (versão GitHub) */
-#vigia-login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(90% 130% at 78% 40%,#1A1410 0%,#121419 50%,#0E1014 100%);padding:20px}
-#vigia-login .vl-caixa{max-width:380px;width:100%;background:#14171C;border:1px solid #2A2F38;border-top:6px solid var(--laranja);border-radius:14px;padding:28px;color:#F2F3F5;display:flex;flex-direction:column;gap:14px}
-#vigia-login .vl-marca{font-family:var(--slab);font-weight:800;letter-spacing:.2em;font-size:30px}
-#vigia-login p{margin:0;color:#A9AFBB}#vigia-login small{color:#79808D}
-#vigia-login .vl-erro{color:#FF7A6B}
-.vl-sair{background:none;border:1px solid #333944;color:var(--on-g);border-radius:10px;padding:5px 12px;font-weight:700;font-size:13px}

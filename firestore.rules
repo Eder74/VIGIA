@@ -1,55 +1,71 @@
 rules_version = '2';
-// VIGIA - regras de acesso do Firestore.
-// Troque o e-mail em dono() pelo mesmo de "donos" no js/config.js.
+// VIGIA - regras de acesso do Firestore (mesmo modelo do S.E.N.N.A.).
+// Ninguém vê nada antes de o Moderador aprovar o cadastro em usuarios/{uid}.
+// Papéis: moderador (tudo), vigia (grava em todos os módulos), sentinela (só vê), lojas (B.O. online da própria filial e cartões das lojas).
+// O primeiro Moderador é liberado à mão no console: usuarios/<seu uid> com status 'aprovado' e papel 'moderador'.
 service cloud.firestore {
   match /databases/{database}/documents {
     function logado() { return request.auth != null; }
-    function dono() { return logado() && request.auth.token.email in ['seu.email@lojadomecanico.com.br']; }
-    function perfil() {
-      return exists(/databases/$(database)/documents/perfis/$(request.auth.uid))
-        ? get(/databases/$(database)/documents/perfis/$(request.auth.uid)).data.perfil
-        : 'lojas';
-    }
-    function time() { return dono() || (logado() && perfil() in ['moderador', 'vigia']); }
-    function moderador() { return dono() || (logado() && perfil() == 'moderador'); }
+    function eu() { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data; }
+    function temCadastro() { return logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)); }
+    function aprovado() { return temCadastro() && eu().status == 'aprovado'; }
+    function papel(lista) { return aprovado() && eu().papel in lista; }
+    function moderador() { return papel(['moderador']); }
+    function time() { return papel(['moderador', 'vigia']); }
+    function retaguarda() { return papel(['moderador', 'vigia', 'sentinela']); }
+    function lojas() { return papel(['lojas']); }
+    function filialLoja() { return eu().get('filial', null); }
 
-    // Cadastro mínimo de quem entrou (nome e e-mail), para a busca de pessoas.
+    // Cadastro de cada pessoa. Quem se cadastra nasce pendente com o papel Lojas; só o Moderador aprova, muda papel ou filial e bloqueia.
     match /usuarios/{uid} {
-      allow read: if logado();
-      allow write: if logado() && request.auth.uid == uid;
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'status', 'papel', 'criadoEm'])
+        && request.resource.data.status == 'pendente' && request.resource.data.papel == 'lojas'
+        && request.resource.data.email == request.auth.token.email.lower();
+      allow read: if (logado() && request.auth.uid == uid) || retaguarda();
+      allow update, delete: if moderador() && request.auth.uid != uid;
     }
-    // Perfis: só o Moderador atribui.
-    match /perfis/{uid} {
-      allow read: if logado();
-      allow write: if moderador();
+
+    // Contador de acessos: cada pessoa grava só o próprio documento do dia; só o Moderador lê.
+    match /acessos/{id} {
+      allow read, delete: if moderador();
+      allow create, update: if aprovado() && id == request.auth.uid + '_' + request.resource.data.dia
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'dia', 'nome', 'papel', 'filial', 'm', 'h']);
     }
-    // B.O. online, etapa 1: qualquer perfil, menos Sentinela, envia; só o time altera.
+
+    // B.O. online, etapa 1. Lojas enviam para a própria filial (ou qualquer uma, se ainda não tiverem filial)
+    // e veem só os da filial ou os que elas mesmas enviaram.
     match /solicitacoes/{id} {
-      allow read: if logado();
-      allow create: if logado() && perfil() != 'sentinela';
+      allow read: if retaguarda()
+        || (lojas() && (resource.data.enviadoPor == request.auth.uid || (filialLoja() != null && resource.data.loja == filialLoja())));
+      allow create: if (time() || (lojas() && (filialLoja() == null || request.resource.data.loja == filialLoja())))
+        && request.resource.data.enviadoPor == request.auth.uid;
       allow update, delete: if time();
     }
-    // Dados pessoais do solicitante do B.O.: só quem enviou e o time de monitoramento.
+    // B.O. online, etapa 2 (monitoramento): Lojas acompanham só a própria filial.
+    match /monitoramento/{id} {
+      allow read: if retaguarda() || (lojas() && filialLoja() != null && resource.data.loja == filialLoja());
+      allow write: if time();
+    }
+    // Dados pessoais do solicitante do B.O.: só quem enviou e a retaguarda.
     match /dados/{uid}/sol/{id} {
-      allow create: if logado() && request.auth.uid == uid;
-      allow read: if time() || (logado() && request.auth.uid == uid);
+      allow create: if papel(['moderador', 'vigia', 'lojas']) && request.auth.uid == uid;
+      allow read: if retaguarda() || (aprovado() && request.auth.uid == uid);
       allow update, delete: if time();
     }
-    // Contatos de lojas: telefones e trajetória dos gestores. Lojas não leem; Moderador e Vigia gravam.
-    // Serviços de preservação: custos, multas e plantões. Só a retaguarda lê; Moderador e Vigia gravam.
-    match /preservacao/{id} {
-      allow read: if dono() || (logado() && perfil() in ['moderador', 'vigia', 'sentinela']);
+    // Cartões das lojas (gestores atuais e foto): todo aprovado lê; Moderador e Vigia gravam.
+    match /diretorio/{id} {
+      allow read: if aprovado();
       allow write: if time();
     }
-    match /contatos/{id} {
-      allow read: if dono() || (logado() && perfil() in ['moderador', 'vigia', 'sentinela']);
-      allow write: if time();
-    }
-    // Módulos (inclui diretorio: cartões das lojas com os contatos atuais, lido por todos os perfis): todos leem; Moderador e Vigia gravam.
+    // Demais módulos (contatos e histórico dos gestores, preservação, alarmes, patrimônio, registros, chamados, configurações):
+    // só a retaguarda lê; Moderador e Vigia gravam. "perfis" é do modelo antigo e fica só para leitura da cópia.
     match /{colecao}/{id} {
-      allow read: if logado() && !(colecao in ['contatos', 'preservacao']);
-      allow write: if time() && colecao in ['monitoramento', 'alarmes', 'alarmes_manual', 'alarmes_zonas',
-        'config', 'patrimonio', 'registros', 'chamados', 'diretorio'];
+      allow read: if retaguarda() && colecao in ['contatos', 'preservacao', 'alarmes', 'alarmes_manual', 'alarmes_zonas',
+        'config', 'patrimonio', 'registros', 'chamados', 'perfis'];
+      allow write: if time() && colecao in ['contatos', 'preservacao', 'alarmes', 'alarmes_manual', 'alarmes_zonas',
+        'config', 'patrimonio', 'registros', 'chamados'];
     }
   }
 }
