@@ -7,10 +7,12 @@ Uma página só (`index.html`) com a central e os módulos. A navegação entre 
 | Módulo | O que faz |
 | --- | --- |
 | B.O. online | Etapa 1 pela loja (furto com loja aberta) e etapa 2 pelo monitoramento (B.O. pelo Jurídico e ajuste de estoque) |
-| Radar por filial (Pit Stop) | Uma linha por loja com os indicadores de todos os módulos |
+| Radar por filial | Mapa de calor com os indicadores de todos os módulos por loja e cruzamento de dois indicadores |
 | Disparos de alarmes | Relatórios da central (Análise e Estatística de Ocorrências), procedimentos, tempo de restauração, zonas e vínculo central ↔ filial |
 | Patrimônio | DVRs, câmeras e zonas por filial, ficha resumida com triagem e pendências (chamados abertos) |
 | Registros de Ocorrências | Processos loja (com e-mail), furtos evitados e chamados de manutenção ou instalação de câmera e de alarme |
+| Serviços de preservação | Registro das solicitações abertas no Zeev e das 6 etapas do fluxo (análise, prestadora, execução, faturamento), com multa de cancelamento calculada e alertas do procedimento |
+| Contatos de lojas | Gerente, supervisor e líder multicanal por loja (telefone e e-mail), trajetória, tempo na loja, rotatividade e plano de carreira; alimenta os destinatários dos e-mails |
 | Análise de chamados | Exportação de solicitações do sistema interno: volume, tempo e o que está em andamento |
 | Perfis de acesso | Moderador, Vigia, Sentinela e Lojas, mais a cópia de segurança dos dados |
 
@@ -19,8 +21,8 @@ Uma página só (`index.html`) com a central e os módulos. A navegação entre 
 ```
 index.html          central (estrutura da página)
 css/vigia.css       identidade visual (Laranja #FE5000, Azul #001A72)
-js/config.js        configuração Firebase, UID do Moderador e dados do app Web
-js/runtime.js       autenticação por e-mail/senha e camada Firebase
+js/config.js        configuração: modo local ou Firebase, login e donos
+js/runtime.js       camada de dados (navegador ou Firebase)
 js/vigia.js         central e todos os módulos
 firestore.rules     regras de acesso por perfil
 storage.rules       regras das imagens
@@ -41,12 +43,12 @@ Repositório privado com Pages exige plano pago do GitHub; num repositório púb
 ## 3. Ligar a base real (Firebase)
 
 1. Crie um projeto em <https://console.firebase.google.com>.
-2. **Authentication › Método de login**: ative **E-mail/senha**. Em *Configurações › Domínios autorizados*, adicione `eder74.github.io`.
+2. **Authentication › Sign-in method**: ative **Microsoft** (conta corporativa) ou **Google**. Em *Settings › Authorized domains*, adicione `<usuario>.github.io`.
 3. **Firestore Database**: crie em modo de produção. Na aba **Regras**, cole o conteúdo de `firestore.rules`, trocando o e-mail do dono.
 4. **Storage**: crie o bucket e cole `storage.rules` na aba **Regras**.
 5. Em **Configurações do projeto › Seus apps**, crie um *App da Web* e copie a configuração para o bloco `firebase` do `js/config.js`.
 6. No `js/config.js`, troque `backend` para `'firebase'` e coloque o seu e-mail em `donos` (o mesmo das regras).
-7. Crie manualmente as contas dos colaboradores em *Authentication › Usuários › Adicionar usuário*. Não há cadastro público no VIGIA. Cada usuário entra uma vez e o Moderador atribui o perfil em **Perfis de acesso**.
+7. Suba as alterações. Entre primeiro com o e-mail do dono; depois cada pessoa entra uma vez e você atribui o perfil em **Perfis de acesso**.
 
 ## 4. Levar os dados que já existem
 
@@ -70,12 +72,3 @@ Quem entra sem perfil atribuído é tratado como **Lojas**.
 - Não coloque senhas em nenhum arquivo do repositório.
 - Os relatórios de chamados e de alarmes não guardam e-mails, só nomes.
 - Os dados pessoais do B.O. online só são lidos pelo time de monitoramento e por quem enviou.
-
-
-## Observações desta versão de integração
-
-- O login é por e-mail e senha; não há cadastro público.
-- Contas de colaboradores são criadas manualmente no Firebase Authentication pelo administrador.
-- O diretório de busca guarda apenas UID e nome; e-mail fica no documento privado `usuarios/{uid}`.
-- A recuperação de senha é iniciada pela tela de login.
-- `apiKey` em `js/config.js` deve ser copiada do app Web do Firebase. Nunca publique senha, service account ou chave privada.

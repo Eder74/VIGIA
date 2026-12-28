@@ -1,4 +1,4 @@
-/* VIGIA - central e módulos: B.O. online, Pit Stop, Disparos de alarmes, Patrimônio, Registros de Ocorrências, Análise de chamados e Perfis de acesso. */
+/* VIGIA - central e módulos: B.O. online, Radar, Disparos de alarmes, Patrimônio, Registros de Ocorrências, Serviços de preservação, Contatos de lojas, Análise de chamados e Perfis de acesso. */
 (()=>{"use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -109,16 +109,20 @@ const IC={
 /* ===== módulos e perfis ===== */
 IC.alarme='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg>';
 IC.pat='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97"/><path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-.894 1.79a1 1 0 0 1-1.341.447L3.61 6.574a1 1 0 0 1-.447-1.341l.894-1.79a1 1 0 0 1 1.341-.447z"/><path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15"/><path d="M2 21v-4"/><path d="M7 9h.01"/></svg>';
+IC.cont='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>';
+IC.pres='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><rect x="9" y="12" width="6" height="5" rx="1"/><path d="M10.5 12v-1.5a1.5 1.5 0 0 1 3 0V12"/></svg>';
 IC.cham='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>';
 const PERFIL_NOME={moderador:'Moderador',vigia:'Vigia',sentinela:'Sentinela',lojas:'Lojas'};
 const PERFIL_DESC={moderador:'Acesso completo, inclusive aos perfis de acesso.',vigia:'Faz os checklists e atualiza os dados dos módulos. Não vê os perfis de acesso.',sentinela:'Apenas visualiza os módulos.',lojas:'Faz o B.O. online (etapa 1).'};
 const TODOS=['moderador','vigia','sentinela','lojas'],TIME=['moderador','vigia','sentinela'];
 const MODS=[
  {id:'bo',nome:'B.O. online',desc:'Furto com a loja aberta, em 2 etapas',ic:'bo',href:'#bo-solicitacoes',perfis:TODOS},
- {id:'radar',nome:'Radar por filial',desc:'Pit Stop das filiais',ic:'radar',href:'#radar',perfis:TIME},
+ {id:'radar',nome:'Radar por filial',desc:'Mapa de calor e cruzamento dos indicadores',ic:'radar',href:'#radar',perfis:TIME},
  {id:'alarmes',nome:'Disparos de alarmes',desc:'Ocorrências da central de alarmes',ic:'alarme',href:'#alarmes',perfis:TIME},
  {id:'patrimonio',nome:'Patrimônio',desc:'Câmeras, DVRs e zonas por filial',ic:'pat',href:'#patrimonio',perfis:TIME},
  {id:'registros',nome:'Registros de Ocorrências',desc:'Processos, furtos evitados e manutenções',ic:'check',href:'#registros',perfis:TIME},
+ {id:'preservacao',nome:'Serviços de preservação',desc:'Solicitações, plantões, multas e faturamento',ic:'pres',href:'#preservacao',perfis:TIME},
+ {id:'contatos',nome:'Contatos de lojas',desc:'Cartão de cada loja com seus gestores',ic:'cont',href:'#contatos',perfis:TODOS},
  {id:'chamados',nome:'Análise de chamados',desc:'Tempo e prazo das solicitações internas',ic:'cham',href:'#chamados',perfis:TIME},
  {id:'banco',nome:'Banco de dados',desc:'Consulta e atualizações',ic:'banco',href:'#banco',perfis:TIME,obra:true},
  {id:'acessos',nome:'Perfis de acesso',desc:'Moderador, Vigia, Sentinela e Lojas',ic:'acesso',href:'#acessos',perfis:['moderador']}];
@@ -130,7 +134,7 @@ const liberado=id=>{const m=modDe(id);return !!m&&m.perfis.includes(PERFIL);};
 let PERFIL='lojas',DONO=false,PLAT_EDIT=false,PLAT_ESC=null,NOME_EU=null,PERFIS={};
 function calcPerfil(){const p=PERFIS[MEU_ID]?.perfil;
   PERFIL=DONO?'moderador':(PERFIL_NOME[p]?p:(PLAT_EDIT?'vigia':PLAT_ESC===false?'sentinela':'lojas'));
-  EDITOR=PERFIL==='moderador'||PERFIL==='vigia';PODE=PERFIL==='sentinela'?false:PLAT_ESC;
+  EDITOR=PERFIL==='moderador'||PERFIL==='vigia';if(typeof assinarContatos==='function')assinarContatos();PODE=PERFIL==='sentinela'?false:PLAT_ESC;
   if(NOME_EU!=null)$('#eu').textContent=`${NOME_EU?NOME_EU+', ':''}perfil ${PERFIL_NOME[PERFIL]}`;}
 
 function lerHash(){const h=decodeURIComponent((location.hash||'').slice(1));const i=h.indexOf('-');
@@ -138,6 +142,8 @@ function lerHash(){const h=decodeURIComponent((location.hash||'').slice(1));cons
   if(base==='bo'){S.view='bo';S.tab=BO_TABS.includes(sub)?sub:'solicitacoes';}
   else if(base==='alarmes'){S.view='alarmes';S.asub=ALM_TABS.includes(sub)?sub:'painel';}
   else if(base==='patrimonio'){S.view='patrimonio';S.pLoja=sub&&lojaDe(sub)?+sub:null;}
+  else if(base==='contatos'||(base==='registros'&&sub==='contatos')){S.view='contatos';S.ksub=K_TABS.includes(sub)?sub:'lojas';}
+  else if(base==='preservacao'){S.view='preservacao';S.psub=PR_TABS.includes(sub)?sub:'painel';}
   else if(base==='chamados'){S.view='chamados';S.csub=CH_TABS.includes(sub)?sub:'painel';}
   else if(base==='registros'||base==='checklists'){S.view='registros';S.rsub=REG_TABS.includes(sub)?sub:'painel';}
   else if(MODS.some(m=>m.id===base))S.view=base;
@@ -149,7 +155,8 @@ function vInicio(){const k=contagem(),ab=k.bo+k.aj;const ms=MODS.filter(m=>m.per
   let pend=0;for(const l of LOJAS)pend+=pendPat(l.num);
   const txt=PERFIL==='lojas'?'Abra o B.O. online para solicitar o registro de um furto ou acompanhar as solicitações da sua loja.':PERFIL==='sentinela'?'Você acompanha todos os módulos em modo de visualização. Cada módulo abre aqui mesmo.':'Escolha a frente de trabalho. Cada módulo abre aqui mesmo, sem sair do VIGIA.';
   const chab=Object.keys(CH_CAM).length+Object.keys(CH_ZONA).length;
-  const cnt=m=>m.id==='registros'&&chab?`<span class="cnt" title="Chamados de manutenção abertos">${chab}</span>`:m.id==='bo'&&ab?`<span class="cnt" title="Solicitações em aberto">${ab}</span>`:m.id==='patrimonio'&&pend?`<span class="cnt" title="Pendências do patrimônio: chamados de câmera ou zona abertos e linhas da ficha na triagem">${pend}</span>`:'';
+  const prab=presList().filter(prAberta).length;
+  const cnt=m=>m.id==='preservacao'&&prab?`<span class="cnt" title="Solicitações de preservação em aberto">${prab}</span>`:m.id==='registros'&&chab?`<span class="cnt" title="Chamados de manutenção abertos">${chab}</span>`:m.id==='bo'&&ab?`<span class="cnt" title="Solicitações em aberto">${ab}</span>`:m.id==='patrimonio'&&pend?`<span class="cnt" title="Pendências do patrimônio: chamados de câmera ou zona abertos e linhas da ficha na triagem">${pend}</span>`:'';
   return `<h2 class="tit">Módulos</h2><p class="sub">${txt}</p>
   <div class="mods">${ms.map(m=>`<a class="mbtn" href="${m.href}">${IC[m.ic]}<span class="tx"><b>${esc(m.nome)}</b><small>${esc(m.desc)}</small>${m.obra?'<span class="obra" style="align-self:flex-start;margin-top:4px">Em construção</span>':''}</span><span class="fim">${cnt(m)}${IC.seta}</span></a>`).join('')}</div>`;}
 function vObra(id){const m=modDe(id);const T={
@@ -473,7 +480,6 @@ const pad3=n=>n==null||n===''?'—':String(n).padStart(3,'0');
 const pad2=n=>String(n).padStart(2,'0');
 const moedaBR=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const procs=()=>PROCS&&Array.isArray(PROCS.lista)?PROCS.lista:PROCS_PADRAO.map((n,i)=>({id:'p'+(i+1),nome:n}));
-const contatosDe=l=>(CONTATOS[l]||[]).filter(c=>c&&c.email);
 const regs=()=>Object.entries(REG).map(([id,r])=>({...r,id})).sort((a,b)=>String(b.data+b.criadoEm).localeCompare(String(a.data+a.criadoEm)));
 function montarReg(){CH_CAM={};CH_ZONA={};for(const [id,r] of Object.entries(REG)){if(r.status!=='aberto')continue;
   if(r.tipo==='camera')CH_CAM[`${r.loja}|${r.dvrId}|${r.camId}`]={...r,id};if(r.tipo==='alarme'&&r.zonaN!=null)CH_ZONA[`${r.loja}|${r.zonaN}`]={...r,id};}}
@@ -487,16 +493,16 @@ function resumoReg(r){if(r.tipo==='processo')return `${r.processo?.nome||''}: ${
   if(r.tipo==='furto')return `${r.relato||''}${+r.valor?` (${moedaBR(r.valor)})`:''}`;
   if(r.tipo==='camera')return `${r.natureza==='instalacao'?'Instalação de câmera nova: ':''}${r.dvrNome||''}, câmera ${pad2(r.camNum||0)} ${r.camNome?`(${r.camNome})`:''}, chamado ${r.chamado}`;
   return `Zona ${pad3(r.zonaN)} ${r.zonaNome||''}, chamado ${r.chamado} por ${r.modo==='compras'?'Compras':'e-mail'}`;}
-function saudacao(){const h=new Date().getHours();return h<12?'Bom dia!':h<18?'Boa tarde!':'Boa noite!';}
+function saudacao(n){const h=new Date().getHours(),s=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';return n?`${s}, ${n}!`:`${s}!`;}
 const ponto=s=>{s=String(s||'').trim();return s&&!/[.!?]$/.test(s)?s+'.':s;};
-function emailDe(r,temImg){const l=lojaDe(r.loja)?.nome||'',img=temImg??!!r.imagem;
+function emailDe(r,temImg){const l=lojaDe(r.loja)?.nome||'',img=temImg??!!r.imagem,nm=nomesTxt(r.nomes||r.email?.nomes||[]);
   if(r.tipo==='processo'){const p=r.processo?.nome||'[processo]';
     const corpo=r.resultado==='conforme'
-      ?`${saudacao()}\n\nDurante a realização da Tele Checagem do processo de ${p}, observamos que os procedimentos de controle estão sendo executados corretamente.${r.obs?`\n\n${ponto(r.obs)}`:''}\n\nAgradecemos o empenho da equipe: os procedimentos de controle e prevenção reduzem os impactos das perdas em sua loja.${img?'\n\nSegue anexa a imagem da constatação.':''}`
-      :`${saudacao()}\n\nDurante a realização da Tele Checagem do processo de ${p}, observamos a desconformidade na execução dos procedimentos de controle após o comunicado.${r.obs?`\n\nPonto observado: ${ponto(r.obs)}`:''}\n\nReforçamos que os procedimentos de controle e prevenção visam reduzir os impactos das perdas em sua loja. Solicitamos rever o ponto apresentado e reorientar a equipe sobre a correta realização.${img?'\n\nSegue anexa a imagem da constatação.':''}`;
+      ?`${saudacao(nm)}\n\nDurante a realização da Tele Checagem do processo de ${p}, observamos que os procedimentos de controle estão sendo executados corretamente.${r.obs?`\n\n${ponto(r.obs)}`:''}\n\nAgradecemos o empenho da equipe: os procedimentos de controle e prevenção reduzem os impactos das perdas em sua loja.${img?'\n\nSegue anexa a imagem da constatação.':''}`
+      :`${saudacao(nm)}\n\nDurante a realização da Tele Checagem do processo de ${p}, observamos a desconformidade na execução dos procedimentos de controle após o comunicado.${r.obs?`\n\nPonto observado: ${ponto(r.obs)}`:''}\n\nReforçamos que os procedimentos de controle e prevenção visam reduzir os impactos das perdas em sua loja. Solicitamos rever o ponto apresentado e reorientar a equipe sobre a correta realização.${img?'\n\nSegue anexa a imagem da constatação.':''}`;
     return {assunto:`Tele Checagem do processo de ${p}: ${l}, ${fD(r.data)}`,corpo};}
   if(r.tipo==='furto')return {assunto:`Tentativa de furto evitada: ${l}, ${fD(r.data)}`,
-    corpo:`${saudacao()}\n\nTentativa de furto monitorada em ${l}. ${ponto(r.relato)||'[breve relato]'}\n\nAções como essa reforçam a importância da comunicação entre loja e monitoramento e também a presença de colaboradores na frente de loja, com o objetivo de mitigar perdas.${img?`\n\nSegue anexa a imagem da constatação da ação em ${fD(r.data)}.`:''}`};
+    corpo:`${saudacao(nm)}\n\nTentativa de furto monitorada em ${l}. ${ponto(r.relato)||'[breve relato]'}\n\nAções como essa reforçam a importância da comunicação entre loja e monitoramento e também a presença de colaboradores na frente de loja, com o objetivo de mitigar perdas.${img?`\n\nSegue anexa a imagem da constatação da ação em ${fD(r.data)}.`:''}`};
   return null;}
 function blocoEmail(r,para,imgSrc){const e=emailDe(r,!!imgSrc);if(!e)return '';
   return `<div class="email"><div class="em-h"><div><small>Para</small>${para.length?esc(para.join(', ')):'<span style="color:var(--bad)">Nenhum e-mail cadastrado para esta loja.</span>'}</div><div><small>Assunto</small>${esc(e.assunto)}</div></div><pre class="em-b">${esc(e.corpo)}</pre>${imgSrc?`<div class="em-img"><small>Anexo</small><img src="${esc(imgSrc)}" alt="Imagem da constatação"></div>`:''}</div>`;}
@@ -504,7 +510,7 @@ const mailto=(r,para)=>{const e=emailDe(r);return `mailto:${para.join(',')}?subj
 const imgSrc=r=>!r.imagem?'':r.imagem.url&&!String(r.imagem.url).startsWith('/_blob/')?r.imagem.url:window.VIGIA_ASSET_URL?window.VIGIA_ASSET_URL(r.imagem.id):`/_blob/${r.imagem.id}`;
 
 function vRegistros(){if(!EDITOR&&S.rsub==='novo')S.rsub='painel';
-  const tabs=[['painel','Painel'],...(EDITOR?[['novo','Novo registro']]:[]),['lista','Registros'],['processos','Processos verificados'],['contatos','E-mails das lojas']];
+  const tabs=[['painel','Painel'],...(EDITOR?[['novo','Novo registro']]:[]),['lista','Registros'],['processos','Processos verificados']];
   const head=`<h2 class="tit">Registros de Ocorrências</h2><p class="sub">Verificação de processos nas lojas, furtos evitados e chamados de manutenção de câmeras e alarmes.</p>${subabas('registros',tabs,S.rsub)}`;
   if(REG_ST==='carregando')return head+'<div class="vazio">Lendo os registros…</div>';
   if(REG_ST!=='ok')return head+'<div class="vazio">A base do VIGIA não respondeu.</div>';
@@ -535,7 +541,8 @@ function vRegNovo(){const f=S.rf||(S.rf={tipo:'',data:HOJE});
     <label class="campo full">Problema<textarea name="obs" maxlength="400" placeholder="Opcional.">${esc(f.obs||'')}</textarea></label>`;}
   const temEmail=f.tipo==='processo'||f.tipo==='furto';
   const cs=f.loja?contatosDe(f.loja):[];
-  const dest=temEmail&&f.loja?`<div class="campo full"><span>Destinatários</span>${cs.length?`<span class="op">${cs.map(c=>`<label><input type="checkbox" name="para" value="${esc(c.email)}"${(f.para||cs.map(x=>x.email)).includes(c.email)?' checked':''}><span>${esc(c.nome||c.email)}${c.cargo?`, ${esc(c.cargo)}`:''}</span></label>`).join('')}</span>`:`<span style="font-weight:500">Nenhum e-mail cadastrado para ${esc(lojaDe(f.loja)?.nome||'esta loja')}. <a href="#registros-contatos">Cadastrar e-mails</a></span>`}</div>`:'';
+  const semMail=f.loja?contatosLoja(f.loja).filter(p=>!p.email):[];
+  const dest=temEmail&&f.loja?`<div class="campo full"><span>Destinatários (Contatos de lojas)</span>${cs.length?`<span class="op">${cs.map(c=>`<label><input type="checkbox" name="para" value="${esc(c.email)}"${(f.para||cs.map(x=>x.email)).includes(c.email)?' checked':''}><span>${esc(c.nome||c.email)}${c.cargo?`, ${esc(c.cargo)}`:''}</span></label>`).join('')}</span>`:`<span style="font-weight:500">Nenhum contato com e-mail em ${esc(lojaDe(f.loja)?.nome||'esta loja')}. <a href="#contatos">Abrir Contatos de lojas</a></span>`}${semMail.length?`<span style="font-weight:500;color:var(--muted)">Sem e-mail cadastrado: ${esc(semMail.map(p=>`${p.nome} (${posAtual(p).cargo})`).join(', '))}.</span>`:''}</div>`:'';
   return `<form class="form" data-form="reg" data-keep novalidate style="max-width:none">
    <section class="bloco"><header><h3>Pergunta 01: tipo de ocorrência</h3></header><div style="padding:14px 16px"><span class="op tipos">${Object.entries(TIPO_REG).map(([k,t])=>op('tipo',k,t,f.tipo)).join('')}</span></div></section>
    ${f.tipo?`<section class="bloco"><header><h3>${esc(TIPO_REG[f.tipo])}</h3><p>${f.tipo==='processo'?'O e-mail para a loja é montado com o que você preencher.':f.tipo==='furto'?'O e-mail para a loja é montado com o que você preencher.':'O chamado fica pendente até ser concluído ou cancelado, e aparece em amarelo no Patrimônio.'}</p></header><div class="grade">${campos}${dest}</div></section>
@@ -543,7 +550,7 @@ function vRegNovo(){const f=S.rf||(S.rf={tipo:'',data:HOJE});
    <div class="rodape"><span class="msg" id="regMsg"></span><button type="button" class="btn" data-limpa-reg>Limpar</button><button class="btn pri" type="submit" id="regSalvar">Salvar registro</button></div>`:''}
   </form>`;}
 function prevEmail(){const f=S.rf||{};if(!f.loja)return '<p class="sub" style="margin:0">Escolha a loja para ver o e-mail.</p>';
-  const r={...f,processo:procs().find(p=>p.id===f.procId)};const cs=contatosDe(f.loja).map(c=>c.email);const para=f.para||cs;
+  const cs=contatosDe(f.loja).map(c=>c.email);const para=(f.para||cs).filter(e=>cs.includes(e));const r={...f,processo:procs().find(p=>p.id===f.procId),nomes:nomesPorEmail(f.loja,para)};
   return blocoEmail(r,para,REG_IMG?REG_IMG_URL:'');}
 async function comprimir(file){try{const bmp=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
   c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85));}catch(e){return file;}}
@@ -563,7 +570,7 @@ async function salvarReg(form){const f=S.rf,msg=$('#regMsg');msg.textContent='';
   try{const doc={tipo:f.tipo,loja:+f.loja,data:f.data,criadoEm:agora,criadoPor:MEU_ID,status:f.tipo==='camera'||f.tipo==='alarme'?'aberto':'registrado',obs:String(f.obs||'').trim(),hist:[{em:agora,por:MEU_ID,txt:'Registro criado.'}]};
     if(f.tipo==='processo'){const p=procs().find(x=>x.id===f.procId);doc.processo={id:p.id,nome:p.nome};doc.resultado=f.resultado;}
     if(f.tipo==='furto'){doc.relato=String(f.relato).trim();doc.valor=+f.valor||0;}
-    if(f.tipo==='processo'||f.tipo==='furto'){const cs=contatosDe(f.loja).map(c=>c.email);doc.email={para:(f.para||cs).filter(e=>cs.includes(e)),enviadoEm:null};}
+    if(f.tipo==='processo'||f.tipo==='furto'){const cs=contatosDe(f.loja).map(c=>c.email);const para=(f.para||cs).filter(e=>cs.includes(e)),C=contatosDe(f.loja).filter(c=>para.includes(c.email));doc.email={para,paraIds:C.map(c=>c.id),nomes:C.map(c=>c.nome),enviadoEm:null};}
     if(f.tipo==='camera'){const d=patDe(f.loja),v=d.dvrs.find(x=>x.id===f.dvrId),j=v.cams.findIndex(c=>c.id===f.camId);Object.assign(doc,{dvrId:v.id,dvrNome:v.nome,camId:f.camId,camNum:j+1,camNome:v.cams[j]?.nome||'',chamado:String(f.chamado).trim(),natureza:v.cams[j]&&!v.cams[j].on?'instalacao':'manutencao'});if(doc.natureza==='instalacao')doc.hist[0].txt='Registro criado: câmera sem imagem, chamado de instalação de câmera nova.';}
     if(f.tipo==='alarme'){const z=patDe(f.loja).zonas.find(x=>+x.n===+f.zonaN);Object.assign(doc,{zonaN:+f.zonaN,zonaNome:z?.nome||'',chamado:String(f.chamado).trim(),modo:f.modo});}
     if(REG_IMG&&(f.tipo==='processo'||f.tipo==='furto')){if(!ASSETS)throw {code:'sem_assets'};const up=await ASSETS.upload(await comprimir(REG_IMG));doc.imagem={id:up.id,nome:REG_IMG.name,...(up.url&&!String(up.url).startsWith('/_blob/')?{url:up.url}:{})};}
@@ -736,19 +743,476 @@ async function importarChamados(file){const buf=await file.arrayBuffer();let txt
   for(let i=0,n=0;i<linhas.length;i+=500,n++)await DB.collection('chamados').doc(`s${base}-${n}`).set({arquivo:file.name,importadoEm:agora,importadoPor:MEU_ID,versao:2,linhas:linhas.slice(i,i+500)});
   return {novas,atual,total:linhas.length};}
 
-/* ===== Pit Stop (radar por filial) ===== */
-function vRadar(){const L=lista(),SV=sevLoja(),A={},RG={};
-  for(const r of Object.values(REG)){if(r.status==='cancelado')continue;const o=RG[r.loja]=RG[r.loja]||{nc:0,f:0,ch:0};if(r.tipo==='processo'&&r.resultado==='nao_conforme')o.nc++;if(r.tipo==='furto')o.f++;if(r.status==='aberto')o.ch++;}
-  const SR={};for(const p of PARES)if(p.seg==null&&p.k[0]==='L')SR[p.k.slice(1)]=(SR[p.k.slice(1)]||0)+1;
-  for(const r of ALR){if(!(+r.loja>0)||r.cat==='restauracao')continue;const a=A[r.loja]=A[r.loja]||{d:0,f:0,com:0};if(r.cat==='disparo'){a.d++;if(r.fora)a.f++;}if(r.cat==='comunicacao')a.com++;}
-  const rows=LOJAS_AZ.map(l=>{const os=L.filter(s=>s.loja===l.num);return {l,sev:SV[l.num]||'v',bo:os.filter(s=>situacao(s).k==='bo').length,aj:os.filter(s=>situacao(s).k==='ajuste').length,cr:os.filter(s=>aberta(s)&&situacao(s).sev==='c').length,a:A[l.num]||{d:0,f:0,com:0},p:resumoPat(l.num)};})
-    .sort((a,b)=>b.cr-a.cr||(b.bo+b.aj)-(a.bo+a.aj)||b.a.f-a.a.f||pendPat(b.l.num)-pendPat(a.l.num)||b.a.d-a.a.d||a.l.nome.localeCompare(b.l.nome));
-  const n=v=>v||'—';
-  return `<h2 class="tit">Pit Stop das filiais</h2><p class="sub">Tudo o que o VIGIA acompanha de cada loja, numa linha. Cada módulo novo soma um indicador aqui. Clique numa filial para ver as solicitações de B.O. dela.</p>
-  <div class="tw"><table><thead><tr><th rowspan="2">Filial</th><th rowspan="2" class="c">Radar</th><th colspan="3" class="c gr">B.O. online</th><th colspan="4" class="c gr">Disparos de alarmes${ALR.length?` <small>(${periodoAlr()})</small>`:''}</th><th colspan="2" class="c gr">Patrimônio</th><th colspan="3" class="c gr">Registros de ocorrências</th></tr>
-  <tr><th class="n">Aguardando B.O.</th><th class="n">Ajuste pendente</th><th class="n">Fora do prazo</th><th class="n">Disparos</th><th class="n">Fora do horário</th><th class="n">Sem restauração</th><th class="n">Falhas de comunicação</th><th class="n">Pendências</th><th class="n">Zonas</th><th class="n">Processos não cumpridos</th><th class="n">Furtos evitados</th><th class="n">Chamados abertos</th></tr></thead>
-  <tbody>${rows.map(r=>`<tr class="clic" data-loja="${r.l.num}"><td><b>${esc(r.l.nome)}</b> <small style="color:var(--muted)">${r.l.num}</small></td><td class="c"><span class="luz ${r.sev}"></span></td><td class="n">${n(r.bo)}</td><td class="n">${n(r.aj)}</td><td class="n">${r.cr?`<b style="color:var(--bad)">${r.cr}</b>`:'—'}</td><td class="n">${n(r.a.d)}</td><td class="n">${r.a.f?`<b style="color:var(--bad)">${r.a.f}</b>`:'—'}</td><td class="n">${SR[r.l.num]?`<b style="color:var(--bad)">${SR[r.l.num]}</b>`:'—'}</td><td class="n">${n(r.a.com)}</td><td class="n">${pendPat(r.l.num)?`<b style="color:var(--warn)">${pendPat(r.l.num)}</b>`:'—'}</td><td class="n">${n(r.p.zon)}</td><td class="n">${RG[r.l.num]?.nc?`<b style="color:var(--bad)">${RG[r.l.num].nc}</b>`:'—'}</td><td class="n">${n(RG[r.l.num]?.f)}</td><td class="n">${RG[r.l.num]?.ch?`<b style="color:var(--warn)">${RG[r.l.num].ch}</b>`:'—'}</td></tr>`).join('')}</tbody></table></div>
-  <div class="legenda"><span><i class="luz c"></i>B.O. fora do prazo: mais de ${LIM.boDias} dias sem B.O. aberto ou mais de ${LIM.ajusteDias} dias sem pedido de ajuste</span><span><i class="luz a"></i>B.O. em andamento</span><span><i class="luz v"></i>Nada em aberto</span></div>`;}
+/* ===== Contatos de lojas ===== */
+let PES={},PES_ST='carregando';
+const CARGOS=['Gerente','Supervisor','Líder Multicanal'];
+const NIVEL={'Líder Multicanal':1,'Supervisor':2,'Gerente':3};
+const MOV={entrada:'Início no cargo',promocao:'Promoção',transferencia:'Transferência de loja',mudanca:'Mudança de cargo',saida:'Saída da empresa'};
+const MOV_TAG={entrada:'',promocao:'ok',transferencia:'i',mudanca:'i',saida:'c'};
+const SAIDA={pedido:'Pedido de demissão',empresa:'Desligado pela empresa',outro:'Outro motivo'};
+const K_TABS=['lojas','painel','pessoas','movimentacoes','novo'];
+S.ksub='lojas';S.kf={loja:'',cargo:'',q:'',saiu:false};S.kmf={loja:'',tipo:'',de:'',ate:''};S.kn=null;S.kAtual=null;S.kModo='ver';S.kDel=false;
+const posAtual=p=>(p.pos||[]).find(x=>!x.fim)||null;
+const pessoas=()=>Object.entries(PES).map(([id,p])=>({...p,id}));
+const ativos=()=>pessoas().filter(p=>!!posAtual(p));
+const LIM12=()=>isoLocal(new Date(Date.now()-365*864e5));
+function diasEntre(a,b){if(!a)return null;const x=new Date(String(a).slice(0,10)+'T12:00:00'),y=new Date(String(b||HOJE).slice(0,10)+'T12:00:00');return isNaN(x)||isNaN(y)?null:Math.max(0,(y-x)/864e5);}
+function idadeTxt(d){if(d==null)return '—';d=Math.floor(d);if(d<31)return `${d} ${d===1?'dia':'dias'}`;const m=Math.floor(d/30.44);if(m<12)return `${m} ${m===1?'mês':'meses'}`;const a=Math.floor(m/12),r=m%12;return `${a} ${a===1?'ano':'anos'}${r?` e ${r} ${r===1?'mês':'meses'}`:''}`;}
+function inicioNaLoja(p){const L=p.pos||[],a=posAtual(p);if(!a)return null;let i=L.indexOf(a),ini=a.inicio;while(i>0&&+L[i-1].loja===+a.loja&&L[i-1].inicio){i--;ini=L[i].inicio;}return ini||null;}
+const tempoLoja=p=>diasEntre(inicioNaLoja(p));
+const tempoCargo=p=>{const a=posAtual(p);return a?diasEntre(a.inicio):null;};
+const contatosLoja=l=>ativos().filter(p=>+posAtual(p).loja===+l).sort((a,b)=>(NIVEL[posAtual(b).cargo]||0)-(NIVEL[posAtual(a).cargo]||0)||a.nome.localeCompare(b.nome));
+const contatosDe=l=>contatosLoja(l).filter(p=>p.email).map(p=>({id:p.id,nome:p.nome,cargo:posAtual(p).cargo,email:p.email}));
+const nomeCurto=n=>{const s=String(n||'').trim().split(/\s+/)[0]||'';return s?s.charAt(0).toUpperCase()+s.slice(1).toLowerCase():'';};
+function nomesTxt(L){const n=[...new Set((L||[]).map(nomeCurto).filter(Boolean))];return n.length<2?(n[0]||''):`${n.slice(0,-1).join(', ')} e ${n[n.length-1]}`;}
+const nomesPorEmail=(l,emails)=>contatosLoja(l).filter(p=>p.email&&(emails||[]).includes(p.email)).map(p=>p.nome);
+const telLinks=t=>{const d=so(t);if(d.length<10)return '';return `<a href="tel:+55${d}">${esc(fTel(d))}</a> <a class="tag ok" href="https://wa.me/55${d}" target="_blank" rel="noopener">WhatsApp</a>`;};
+function movimentos(){const M=[];for(const p of pessoas()){const L=p.pos||[];L.forEach((x,i)=>{if(i===0&&x.inicio)M.push({data:x.inicio,p,tipo:'entrada',para:x});if(x.fim)M.push({data:x.fim,p,tipo:x.mov||'mudanca',de:x,para:L[i+1]||null,motivo:x.motivo||'',obs:x.obs||''});});}
+  return M.sort((a,b)=>String(b.data).localeCompare(String(a.data)));}
+const posTxt=x=>x?`${esc(x.cargo)}, ${esc(lojaDe(x.loja)?.nome||'filial '+x.loja)}`:'—';
+
+function vContatos(){if(S.ksub==='novo'&&!EDITOR)S.ksub='lojas';if(!RETAG())S.ksub='lojas';
+  const tabs=[['lojas','Lojas'],...(RETAG()?[['painel','Painel'],['pessoas','Pessoas'],['movimentacoes','Movimentações']]:[]),...(EDITOR?[['novo','Cadastrar']]:[])];
+  if(!RETAG())return `<h2 class="tit">Contatos de lojas</h2><p class="sub">Gerente, supervisor e líder multicanal de cada loja. Abra o cartão da loja para ver telefone e e-mail.</p>${vKLojas()}`;
+  if(S.ksub==='lojas')return `<h2 class="tit">Contatos de lojas</h2><p class="sub">O cartão de cada loja, com foto e contatos, é a tela que todos os perfis consultam. Painel, pessoas e movimentações ficam só para a retaguarda.</p>${subabas('contatos',tabs,S.ksub)}${PES_ST==='ok'||DIR_ST==='ok'?vKLojas():'<div class="vazio">Lendo os contatos…</div>'}`;
+  const head=`<h2 class="tit">Contatos de lojas</h2><p class="sub">Retaguarda. Cada troca de cargo ou de loja fica registrada em Movimentações, para acompanhar o tempo de cada gestor na loja, a rotatividade e o plano de carreira. Os e-mails dos Registros de Ocorrências usam estes contatos.</p>${subabas('contatos',tabs,S.ksub)}`;
+  if(PES_ST==='carregando')return head+'<div class="vazio">Lendo os contatos…</div>';
+  if(PES_ST!=='ok')return head+'<div class="vazio">A base do VIGIA não respondeu.</div>';
+  return head+({painel:vKPainel,pessoas:vKPessoas,movimentacoes:vKMov,novo:vKNovo})[S.ksub]();}
+function celulaK(l,c){const ps=ativos().filter(p=>+posAtual(p).loja===l.num&&(c?posAtual(p).cargo===c:!CARGOS.includes(posAtual(p).cargo)));
+  if(!ps.length)return c?`<td class="kq vago">Sem titular${EDITOR?`<br><button class="btn lnk" data-a="kp-novo" data-v="${l.num}|${esc(c)}">Cadastrar</button>`:''}</td>`:'<td class="kq vago">—</td>';
+  return `<td class="kq">${ps.map(p=>`<button class="kpes" data-a="kp" data-v="${esc(p.id)}"><b>${esc(p.nome)}</b>${c?'':`<small>${esc(posAtual(p).cargo)}</small>`}<small>${tempoLoja(p)!=null?`há ${idadeTxt(tempoLoja(p))} na loja`:'início não informado'}</small><small>${p.telefone?esc(fTel(p.telefone)):'sem telefone'}${p.email?'':', sem e-mail'}</small></button>`).join('')}</td>`;}
+function vKPainel(){const A=ativos(),M=movimentos(),lim=LIM12(),m12=M.filter(m=>m.tipo!=='entrada'&&m.data>=lim);
+  let vagos=0;for(const l of LOJAS)for(const c of CARGOS)if(!A.some(p=>+posAtual(p).loja===l.num&&posAtual(p).cargo===c))vagos++;
+  const G=A.filter(p=>posAtual(p).cargo==='Gerente').map(tempoLoja).filter(x=>x!=null),gm=G.length?G.reduce((a,b)=>a+b,0)/G.length:null;
+  const kp=(cls,v,t)=>`<div class="kpi ${cls}"><b>${v}</b><span>${t}</span></div>`;
+  const sem=A.filter(p=>!p.email).length;
+  const tr={};for(const m of m12)tr[m.de.loja]=(tr[m.de.loja]||0)+1;
+  const temOutros=A.some(p=>!CARGOS.includes(posAtual(p).cargo));
+  const porCargo=[...CARGOS,...(temOutros?['Outros']:[])].map(c=>{const eh=x=>c==='Outros'?!CARGOS.includes(x):x===c;const tit=A.filter(p=>eh(posAtual(p).cargo)),tc=tit.map(tempoCargo).filter(x=>x!=null);
+    return {c,n:tit.length,tm:tc.length?tc.reduce((a,b)=>a+b,0)/tc.length:null,tr:m12.filter(m=>eh(m.de.cargo)).length,sa:m12.filter(m=>m.tipo==='saida'&&eh(m.de.cargo)).length,pr:m12.filter(m=>m.tipo==='promocao'&&eh(m.de.cargo)).length};});
+  const promo=m12.filter(m=>m.tipo==='promocao');
+  const longos=A.filter(p=>['Líder Multicanal','Supervisor'].includes(posAtual(p).cargo)&&tempoCargo(p)!=null).sort((a,b)=>tempoCargo(b)-tempoCargo(a)).slice(0,10);
+  return `<div class="kpis">${kp('l',A.length,'contatos ativos nas lojas')}${kp(vagos?'a':'',vagos,`cargos sem titular, de ${LOJAS.length*CARGOS.length}`)}${kp('',gm==null?'—':idadeTxt(gm),'tempo médio do gerente na loja')}${kp(m12.filter(m=>m.tipo==='saida').length?'c':'',m12.filter(m=>m.tipo==='saida').length,'saídas da empresa em 12 meses')}${kp('',promo.length,'promoções em 12 meses')}</div>
+  ${sem?`<p class="ro">${sem} contato${sem===1?' está':'s estão'} sem e-mail e não ${sem===1?'aparece':'aparecem'} como destinatário${sem===1?'':'s'} nos Registros de Ocorrências. <a href="#contatos-pessoas" data-a="ksememail">Ver quem</a></p>`:''}
+  <h3 style="font-size:15px;margin:4px 0 8px">Quadro das lojas</h3>
+  <div class="tw"><table class="kquadro"><thead><tr><th>Filial</th>${CARGOS.map(c=>`<th>${c}</th>`).join('')}${temOutros?'<th>Outros contatos</th>':''}</tr></thead><tbody>
+  ${LOJAS_AZ.map(l=>`<tr><td><b>${esc(l.nome)}</b> <small style="color:var(--muted)">${l.num}</small></td>${CARGOS.map(c=>celulaK(l,c)).join('')}${temOutros?celulaK(l,null):''}</tr>`).join('')}
+  </tbody></table></div>
+  <h3 style="font-size:15px;margin:18px 0 8px">Por cargo</h3>
+  <div class="tw"><table><thead><tr><th>Cargo</th><th class="n">Titulares</th><th class="n">Tempo médio no cargo</th><th class="n">Saídas da empresa</th><th class="n">Promovidos</th></tr></thead><tbody>${porCargo.map(r=>`<tr><td><b>${esc(r.c)}</b></td><td class="n">${r.n}</td><td class="n">${r.tm==null?'—':idadeTxt(r.tm)}</td><td class="n">${r.sa?`<b style="color:var(--bad)">${r.sa}</b>`:'—'}</td><td class="n">${r.pr||'—'}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="font-size:15px;margin:18px 0 8px">Plano de carreira</h3>
+  <div class="cols2"><section class="bloco"><header><h3>Promoções nos últimos 12 meses</h3></header>${promo.length?`<div class="tw" style="border:0;border-radius:0"><table><tbody>${promo.map(m=>`<tr class="clic" tabindex="0" data-a="kp" data-v="${esc(m.p.id)}"><td>${fD(m.data)}</td><td><b>${esc(m.p.nome)}</b><br><small style="color:var(--muted)">${posTxt(m.de)} → ${posTxt(m.para)}</small></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub" style="padding:12px 16px;margin:0">Nenhuma promoção registrada no período.</p>'}</section>
+  <section class="bloco"><header><h3>Mais tempo no cargo atual</h3><p>Líderes multicanal e supervisores, para apoiar as conversas de carreira.</p></header>${longos.length?`<div class="tw" style="border:0;border-radius:0"><table><tbody>${longos.map(p=>`<tr class="clic" tabindex="0" data-a="kp" data-v="${esc(p.id)}"><td><b>${esc(p.nome)}</b><br><small style="color:var(--muted)">${posTxt(posAtual(p))}</small></td><td class="n">${idadeTxt(tempoCargo(p))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub" style="padding:12px 16px;margin:0">Sem líderes ou supervisores cadastrados.</p>'}</section></div>
+  <div class="legenda"><span>Os tempos contam a partir da data de início informada no cadastro.</span></div>`;}
+function vKPessoas(){const f=S.kf,q=semAcento(f.q.trim()),opt=(v,t,c)=>`<option value="${esc(v)}"${String(c)===String(v)?' selected':''}>${esc(t)}</option>`;
+  const L=pessoas().filter(p=>{const a=posAtual(p),u=a||(p.pos||[]).slice(-1)[0]||{};return (f.saiu?!a:!!a)&&(!f.loja||+u.loja===+f.loja)&&(!f.cargo||(f.cargo==='Outros'?!CARGOS.includes(u.cargo):u.cargo===f.cargo))&&(!f.semEmail||!p.email)&&(!q||semAcento(p.nome).includes(q)||so(p.telefone).includes(so(f.q))&&so(f.q).length>2);})
+    .sort((a,b)=>a.nome.localeCompare(b.nome));
+  return `<div class="filtros"><label>Filial<select data-kf="loja">${opt('','Todas',f.loja)}${LOJAS_AZ.map(l=>opt(l.num,l.nome,f.loja)).join('')}</select></label>
+  <label>Cargo<select data-kf="cargo">${opt('','Todos',f.cargo)}${[...CARGOS,'Outros'].map(c=>opt(c,c,f.cargo)).join('')}</select></label>
+  <label>Nome ou telefone<input data-kf="q" value="${esc(f.q)}" placeholder="Ex.: Wendel"></label>
+  <label class="chk" style="align-self:flex-end;padding-bottom:9px"><input type="checkbox" data-kf="saiu"${f.saiu?' checked':''}> Quem saiu</label>
+  <label class="chk" style="align-self:flex-end;padding-bottom:9px"><input type="checkbox" data-kf="semEmail"${f.semEmail?' checked':''}> Sem e-mail</label>
+  ${f.loja||f.cargo||f.q||f.saiu||f.semEmail?'<button class="limpar" data-a="klimpa">Limpar filtros</button>':''}</div>
+  <p class="sub">${L.length} pessoa${L.length===1?'':'s'}.</p>
+  ${L.length?`<div class="tw"><table><thead><tr><th>Nome</th><th>Cargo</th><th>Filial</th><th class="n">Na loja há</th><th class="n">No cargo há</th><th>Telefone</th><th>E-mail</th></tr></thead><tbody>${L.map(p=>{const a=posAtual(p),u=a||(p.pos||[]).slice(-1)[0]||{};return `<tr class="clic" tabindex="0" data-a="kp" data-v="${esc(p.id)}"><td><b>${esc(p.nome)}</b>${a?'':` <span class="tag">saiu em ${fD(u.fim)}</span>`}</td><td>${esc(u.cargo||'')}</td><td>${esc(lojaDe(u.loja)?.nome||'')}</td><td class="n">${a?idadeTxt(tempoLoja(p)):'—'}</td><td class="n">${a?idadeTxt(tempoCargo(p)):'—'}</td><td>${p.telefone?esc(fTel(p.telefone)):'<span style="color:var(--muted)">—</span>'}</td><td>${p.email?esc(p.email):'<span class="tag a">sem e-mail</span>'}</td></tr>`;}).join('')}</tbody></table></div>`
+  :`<div class="vazio">${pessoas().length?'Ninguém com esses filtros.':'Nenhum contato cadastrado ainda.'}${EDITOR&&!pessoas().length?'<p style="margin:12px 0 0"><a class="btn pri" href="#contatos-novo">Cadastrar o primeiro</a></p>':''}</div>`}`;}
+function vKMov(){const f=S.kmf,opt=(v,t,c)=>`<option value="${esc(v)}"${String(c)===String(v)?' selected':''}>${esc(t)}</option>`;
+  const L=movimentos().filter(m=>{const lj=(m.de||m.para||{}).loja,lj2=m.para?.loja;return (!f.loja||+lj===+f.loja||+lj2===+f.loja)&&(!f.tipo||m.tipo===f.tipo)&&(!f.de||m.data>=f.de)&&(!f.ate||m.data<=f.ate);});
+  return `<div class="filtros"><label>Filial<select data-kmf="loja">${opt('','Todas',f.loja)}${LOJAS_AZ.map(l=>opt(l.num,l.nome,f.loja)).join('')}</select></label>
+  <label>Movimento<select data-kmf="tipo">${opt('','Todos',f.tipo)}${Object.entries(MOV).map(([k,t])=>opt(k,t,f.tipo)).join('')}</select></label>
+  <label>De<input type="date" data-kmf="de" value="${esc(f.de)}"></label><label>Até<input type="date" data-kmf="ate" value="${esc(f.ate)}"></label>
+  ${f.loja||f.tipo||f.de||f.ate?'<button class="limpar" data-a="kmlimpa">Limpar filtros</button>':''}</div>
+  <p class="sub">Histórico de entradas, promoções, transferências, mudanças de cargo e saídas, do mais recente para o mais antigo.</p>
+  ${L.length?`<div class="tw"><table><thead><tr><th>Data</th><th>Pessoa</th><th>Movimento</th><th>De</th><th>Para</th></tr></thead><tbody>${L.map(m=>`<tr class="clic" tabindex="0" data-a="kp" data-v="${esc(m.p.id)}"><td>${fD(m.data)}</td><td><b>${esc(m.p.nome)}</b></td><td><span class="tag ${MOV_TAG[m.tipo]||''}">${esc(MOV[m.tipo]||m.tipo)}</span></td><td>${m.tipo==='entrada'?'—':posTxt(m.de)}</td><td>${m.tipo==='saida'?esc(SAIDA[m.motivo]||'Saiu da empresa'):posTxt(m.para)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="vazio">Nenhuma movimentação com esses filtros.</div>'}`;}
+function camposCargo(cargo,outro,nome){const ehOutro=cargo&&!CARGOS.includes(cargo);
+  return `<label class="campo">Cargo<select name="${nome}"><option value="">Selecione</option>${CARGOS.map(c=>`<option${cargo===c?' selected':''}>${c}</option>`).join('')}<option value="__outro"${ehOutro||cargo==='__outro'?' selected':''}>Outro cargo</option></select></label>
+  <label class="campo so-outro">Qual cargo<input name="${nome}Outro" maxlength="50" value="${esc(ehOutro?cargo:outro||'')}" placeholder="Ex.: Gerente Regional"></label>`;}
+const lojaSelK=(nome,v)=>`<label class="campo">Filial<select name="${nome}"><option value="">Selecione</option>${LOJAS_AZ.map(l=>`<option value="${l.num}"${String(v)===String(l.num)?' selected':''}>${esc(l.nome)} (filial ${l.num})</option>`).join('')}</select></label>`;
+function vKNovo(){const f=S.kn||{};
+  return `<form class="form" data-form="knovo" data-keep data-cargo="${f.cargo&&!CARGOS.includes(f.cargo)?'__outro':''}" novalidate style="max-width:900px">
+  <section class="bloco"><header><h3>Cadastrar contato</h3><p>Um cadastro por pessoa. Quando ela mudar de cargo, de loja ou sair da empresa, registre a movimentação na ficha dela em vez de criar outro cadastro: é assim que o tempo e a trajetória ficam certos.</p></header>
+  <div class="grade"><label class="campo full">Nome completo<input name="nome" maxlength="100" value="${esc(f.nome||'')}" autocomplete="off"></label>
+  ${camposCargo(f.cargo||'','', 'cargo')}${lojaSelK('loja',f.loja)}
+  <label class="campo">Neste cargo, nesta loja desde<input type="date" name="inicio" max="${HOJE}" value="${esc(f.inicio||'')}"><span style="font-weight:500">Sem o dia exato, use o primeiro dia do mês.</span></label>
+  <label class="campo">Telefone<input name="ktel" inputmode="tel" maxlength="15" placeholder="(16) 94012-3327" value="${esc(f.telefone?fTel(f.telefone):'')}"></label>
+  <label class="campo">E-mail corporativo<input name="email" type="email" maxlength="120" placeholder="nome@lojadomecanico.com.br" value="${esc(f.email||'')}"></label></div></section>
+  <div class="rodape"><span class="msg" id="kMsg"></span><button type="button" class="btn" data-a="klimpanovo">Limpar</button><button class="btn pri" type="submit">Cadastrar</button></div></form>`;}
+function lerCargo(fd,nome){const c=String(fd.get(nome)||'');return c==='__outro'?String(fd.get(nome+'Outro')||'').trim():c;}
+const emailOk=e=>!e||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+async function salvarPes(id,doc,msg){try{await DB.collection('contatos').doc(id).set(doc);PES[id]=doc;document.activeElement?.blur?.();toast(msg);return true;}
+  catch(e){toast(e?.code==='not_granted'?'Seu perfil não pode alterar contatos.':'Não foi possível salvar. Tente de novo.');return false;}}
+async function cadastrarPes(f){const fd=new FormData(f),msg=$('#kMsg');msg.textContent='';
+  const nome=String(fd.get('nome')||'').trim().replace(/\s+/g,' '),cargo=lerCargo(fd,'cargo'),loja=+fd.get('loja'),inicio=String(fd.get('inicio')||''),tel=so(fd.get('ktel')),email=String(fd.get('email')||'').trim().toLowerCase();
+  const falta=[];if(!nome)falta.push('nome');if(!cargo)falta.push('cargo');if(!loja)falta.push('filial');if(!inicio)falta.push('data de início');if(tel.length<10)falta.push('telefone com DDD');
+  if(falta.length){msg.textContent=`Preencha: ${falta.join(', ')}.`;return;}
+  if(!emailOk(email)){msg.textContent='E-mail inválido.';return;}if(inicio>HOJE){msg.textContent='A data de início não pode ser futura.';return;}
+  const dup=pessoas().find(p=>semAcento(p.nome)===semAcento(nome)||(tel&&so(p.telefone)===tel)||(email&&p.email===email));
+  if(dup&&!f.dataset.confDup){msg.textContent=`Já existe o cadastro de ${dup.nome}${posAtual(dup)?` (${posAtual(dup).cargo}, ${lojaDe(posAtual(dup).loja)?.nome||''})`:''}. Se for a mesma pessoa, registre uma movimentação na ficha dela. Se não for, clique em Cadastrar de novo.`;f.dataset.confDup='1';return;}
+  if(!DB){msg.textContent='A base do VIGIA não respondeu.';return;}
+  const agora=new Date().toISOString(),id='p'+Date.now().toString(36)+rid();
+  const doc={nome,telefone:tel,email,pos:[{loja,cargo,inicio,fim:null}],criadoEm:agora,criadoPor:MEU_ID,atualizadoEm:agora,atualizadoPor:MEU_ID,log:[{em:agora,por:MEU_ID,txt:`Cadastro: ${cargo} em ${lojaDe(loja)?.nome||loja}, desde ${fD(inicio)}.`}]};
+  if(await salvarPes(id,doc,'Contato cadastrado.')){S.kn=null;location.hash='#contatos-painel';setTimeout(()=>abrirPes(id),80);}}
+function abrirPes(id,modo){const p0=PES[id];if(!p0)return;S.kAtual=id;S.kModo=modo||'ver';if(S.kModo!=='ver')S.kDel=false;const p={...p0,id},a=posAtual(p),ed=EDITOR&&!!DB,mod=PERFIL==='moderador'&&!!DB,L=p.pos||[];
+  const top=t=>`<div class="dl-top">${S.kCard?'<button type="button" class="fechar" data-kc="voltar" style="margin:0 4px 0 0">Voltar</button>':''}<div><h3 id="dlg2Tit">${esc(p.nome)}</h3><p>${a?posTxt(a):`Saiu da empresa em ${fD((L.slice(-1)[0]||{}).fim)}`}</p></div><button type="button" class="fechar" data-fechar2>Fechar</button></div>`;
+  let h='';
+  if(S.kModo==='editar'){h=`<form data-form="kedit" data-kdlg novalidate>${top()}<div class="dl-body"><div class="grade" style="padding:0">
+    <label class="campo full">Nome completo<input name="nome" maxlength="100" value="${esc(p.nome)}"></label>
+    <label class="campo">Telefone<input name="ktel" inputmode="tel" maxlength="15" value="${esc(fTel(p.telefone||''))}"></label>
+    <label class="campo">E-mail corporativo<input name="email" type="email" maxlength="120" value="${esc(p.email||'')}"></label>
+    ${a?`<label class="campo">Início no cargo atual<input type="date" name="inicio" max="${HOJE}" value="${esc(a.inicio||'')}"><span style="font-weight:500">Só para corrigir a data. Troca de cargo ou de loja é uma movimentação.</span></label>`:''}</div><span class="msg erro" id="kdMsg" style="color:var(--bad);font-size:13px"></span></div>
+    <div class="dl-pe"><button type="button" class="btn" data-k="ver">Voltar</button><button class="btn pri" type="submit">Salvar</button></div></form>`;}
+  else if(S.kModo==='mov'&&a){h=`<form data-form="kmov" data-kdlg data-tipo="promocao" data-cargo="${CARGOS.includes(a.cargo)?'':'__outro'}" novalidate>${top()}<div class="dl-body">
+    <div class="campo"><span>Movimento</span><span class="op">${['promocao','transferencia','mudanca','saida'].map((k,i)=>`<label><input type="radio" name="tipo" value="${k}"${i===0?' checked':''}><span>${MOV[k]}</span></label>`).join('')}</span></div>
+    <div class="grade" style="padding:0"><label class="campo">Data<input type="date" name="data" min="${esc(a.inicio||'')}" max="${HOJE}" value="${HOJE}"></label>
+    <div class="so-mov" style="display:contents">${lojaSelK('loja',a.loja)}${camposCargo(a.cargo,'','cargo')}</div>
+    <div class="campo so-saida full"><span>Motivo da saída</span><span class="op">${Object.entries(SAIDA).map(([k,t])=>`<label><input type="radio" name="motivo" value="${k}"><span>${t}</span></label>`).join('')}</span></div>
+    <label class="campo full">Observação<input name="obs" maxlength="200" placeholder="Opcional"></label></div>
+    <p class="sub" style="margin:0">Hoje: ${posTxt(a)}, desde ${fD(a.inicio)}. A posição atual é encerrada na data informada.</p><span class="msg erro" id="kdMsg" style="color:var(--bad);font-size:13px"></span></div>
+    <div class="dl-pe"><button type="button" class="btn" data-k="ver">Voltar</button><button class="btn pri" type="submit">Registrar movimentação</button></div></form>`;}
+  else{const rec=Object.entries(REG).map(([rid2,r])=>({...r,id:rid2})).filter(r=>r.email&&((r.email.paraIds||[]).includes(id)||(p.email&&(r.email.para||[]).includes(p.email)))).sort((x,y)=>String(y.data).localeCompare(String(x.data)));
+    h=`${top()}<div class="dl-body"><section class="bloco"><div class="resumo">
+      <div><small>Na loja há</small>${a?idadeTxt(tempoLoja(p)):'—'}</div><div><small>No cargo há</small>${a?idadeTxt(tempoCargo(p)):'—'}</div>
+      <div><small>Telefone</small>${p.telefone?telLinks(p.telefone):'—'}</div><div><small>E-mail</small>${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'<span class="tag a">sem e-mail</span>'}</div></div></section>
+     <section class="bloco"><header><h3>Trajetória</h3></header><div class="tw" style="border:0;border-radius:0"><table><thead><tr><th>Cargo</th><th>Filial</th><th>De</th><th>Até</th><th class="n">Tempo</th><th>Como terminou</th></tr></thead><tbody>${L.slice().reverse().map(x=>`<tr><td><b>${esc(x.cargo)}</b></td><td>${esc(lojaDe(x.loja)?.nome||x.loja)}</td><td>${x.inicio?fD(x.inicio):'não informado'}</td><td>${x.fim?fD(x.fim):'<span class="tag ok">atual</span>'}</td><td class="n">${idadeTxt(diasEntre(x.inicio,x.fim))}</td><td>${x.fim?`<span class="tag ${MOV_TAG[x.mov]||''}">${esc(MOV[x.mov]||'')}</span>${x.mov==='saida'&&x.motivo?` ${esc(SAIDA[x.motivo]||'')}`:''}${x.obs?`<br><small style="color:var(--muted)">${esc(x.obs)}</small>`:''}`:'—'}</td></tr>`).join('')}</tbody></table></div></section>
+     <section class="bloco"><header><h3>E-mails do VIGIA recebidos <span class="tag">${rec.length}</span></h3><p>Registros de Ocorrências em que a pessoa estava entre os destinatários.</p></header>${rec.length?`<div class="tw" style="border:0;border-radius:0"><table><tbody>${rec.slice(0,8).map(r=>`<tr><td>${fD(r.data)}</td><td>${esc(tipoNome(r))}</td><td style="white-space:normal">${esc(resumoReg(r))}</td><td>${r.email.enviadoEm?'<span class="tag ok">enviado</span>':'<span class="tag">não enviado</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub" style="padding:12px 16px;margin:0">Nenhum e-mail ainda.</p>'}</section>
+     ${(p.log||[]).length?`<details class="bloco" style="padding:0"><summary style="padding:12px 16px;cursor:pointer;font-weight:700">Histórico do cadastro</summary><ol class="hist">${(p.log||[]).slice().reverse().map(x=>`<li>${esc(x.txt)}<small>${fDH(x.em)}${x.por?`, <span data-uid="${esc(x.por)}">${esc(NOMES[x.por]||'')}</span>`:''}</small></li>`).join('')}</ol></details>`:''}</div>
+     ${ed?`<div class="dl-pe">${mod?`<button type="button" class="btn perigo" data-k="del" style="margin-right:auto">${S.kDel?'Confirmar exclusão do cadastro':'Excluir cadastro'}</button>`:''}<button type="button" class="btn" data-k="editar">Editar dados</button>${a?'<button type="button" class="btn pri" data-k="mov">Registrar movimentação</button>':''}</div>`:''}`;
+    nomes((p.log||[]).map(x=>x.por).filter(Boolean));}
+  $('#dlg2').innerHTML=`<div data-kdlg="${esc(id)}">${h}</div>`;if(!$('#dlg2').open)$('#dlg2').showModal();}
+async function editarPes(f){const id=S.kAtual,p=JSON.parse(JSON.stringify(PES[id]||{})),fd=new FormData(f),msg=$('#kdMsg');msg.textContent='';
+  const nome=String(fd.get('nome')||'').trim().replace(/\s+/g,' '),tel=so(fd.get('ktel')),email=String(fd.get('email')||'').trim().toLowerCase(),ini=fd.get('inicio');
+  if(!nome){msg.textContent='Informe o nome.';return;}if(tel.length<10){msg.textContent='Informe o telefone com DDD.';return;}if(!emailOk(email)){msg.textContent='E-mail inválido.';return;}
+  const a=posAtual(p),mud=[];if(nome!==p.nome)mud.push('nome');if(tel!==so(p.telefone))mud.push('telefone');if(email!==(p.email||''))mud.push('e-mail');
+  if(a&&ini!=null&&String(ini)!==String(a.inicio||'')){if(!ini||ini>HOJE){msg.textContent='Data de início inválida.';return;}const i=p.pos.indexOf(a);if(i>0&&p.pos[i-1].fim&&ini<p.pos[i-1].inicio){msg.textContent='A data fica antes do cargo anterior.';return;}a.inicio=ini;if(i>0)p.pos[i-1].fim=ini;mud.push('data de início no cargo');}
+  if(!mud.length){abrirPes(id);return;}const agora=new Date().toISOString();
+  Object.assign(p,{nome,telefone:tel,email,atualizadoEm:agora,atualizadoPor:MEU_ID,log:[...(p.log||[]),{em:agora,por:MEU_ID,txt:`Dados atualizados: ${mud.join(', ')}.`}].slice(-80)});
+  if(await salvarPes(id,p,'Dados atualizados.')){abrirPes(id);render();}}
+async function moverPes(f){const id=S.kAtual,p=JSON.parse(JSON.stringify(PES[id]||{})),fd=new FormData(f),msg=$('#kdMsg');msg.textContent='';const a=posAtual(p);if(!a)return;
+  const tipo=String(fd.get('tipo')||''),data=String(fd.get('data')||''),obs=String(fd.get('obs')||'').trim();
+  if(!data||data>HOJE){msg.textContent='Informe a data da movimentação.';return;}if(a.inicio&&data<a.inicio){msg.textContent=`A data não pode ser antes do início no cargo atual (${fD(a.inicio)}).`;return;}
+  let novo=null,txt='';
+  if(tipo==='saida'){const mot=String(fd.get('motivo')||'');if(!mot){msg.textContent='Escolha o motivo da saída.';return;}a.motivo=mot;txt=`Saída da empresa em ${fD(data)} (${SAIDA[mot]}).`;}
+  else{const loja=+fd.get('loja'),cargo=lerCargo(fd,'cargo');if(!loja||!cargo){msg.textContent='Informe a filial e o cargo novos.';return;}
+    if(loja===+a.loja&&cargo===a.cargo){msg.textContent='A filial e o cargo são os mesmos de hoje.';return;}
+    if(tipo==='transferencia'&&loja===+a.loja){msg.textContent='Na transferência, escolha outra filial.';return;}
+    novo={loja,cargo,inicio:data,fim:null};txt=`${MOV[tipo]} em ${fD(data)}: ${a.cargo}, ${lojaDe(a.loja)?.nome||a.loja} → ${cargo}, ${lojaDe(loja)?.nome||loja}.`;}
+  a.fim=data;a.mov=tipo;if(obs)a.obs=obs;if(novo)p.pos.push(novo);const agora=new Date().toISOString();
+  Object.assign(p,{atualizadoEm:agora,atualizadoPor:MEU_ID,log:[...(p.log||[]),{em:agora,por:MEU_ID,txt}].slice(-80)});
+  if(await salvarPes(id,p,'Movimentação registrada.')){abrirPes(id);render();}}
+$('#dlg2').addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b||!S.kAtual)return;const k=b.dataset.k;
+  if(k==='ver'||k==='editar'||k==='mov'){abrirPes(S.kAtual,k);return;}
+  if(k==='del'){if(PERFIL!=='moderador')return;if(!S.kDel){S.kDel=true;abrirPes(S.kAtual);return;}
+    try{await DB.collection('contatos').doc(S.kAtual).delete();delete PES[S.kAtual];S.kDel=false;$('#dlg2').close();render();toast('Cadastro excluído.');}catch(err){toast(err?.code==='not_granted'?'Seu perfil não pode excluir contatos.':'Não foi possível excluir.');}}});
+$('#dlg2').addEventListener('change',e=>{const t=e.target,f=t.closest('form');if(!f)return;if(t.name==='tipo')f.dataset.tipo=t.value;if(t.name==='cargo')f.dataset.cargo=t.value;});
+$('#dlg2').addEventListener('close',()=>{S.kDel=false;});
+
+/* ===== Contatos de lojas: cartões das lojas (consulta de todos os perfis) ===== */
+let DIR={},DIRF={},DIR_ST='carregando',PES_ASS=false;S.kq2='';S.kCard=null;
+const RETAG=()=>PERFIL!=='lojas';
+const ENDERECOS={1:'Av. Dr. Ismael Alonso Y Alonso, 1077, Centro, Franca-SP, 14400-770',19:'Av. Maria Antonia Camargo de Oliveira, 500, Vila Suconasa, Araraquara-SP, 14807-120',26:'Av. Vinte e Seis de Março, 701, Centro, Barueri-SP, 06401-050',9:'Av. Tereza Cristina, 244, Carlos Prates, Belo Horizonte-MG, 30710-640',17:'Rua Carolina Florence, 1370, Jardim Guanabara, Campinas-SP, 13073-076',27:'Av. Elias Yazbek, 1276, Centro, Embu das Artes-SP, 06803-000',24:'Av. Santos Dumont, 2571, Cumbica, Guarulhos-SP, 07220-000',31:'Av. Interlagos, 3060, São Paulo-SP, 04660-005',21:'Av. Getúlio Dorneles Vargas, 2451, Jardim Califórnia, Jacareí-SP, 12305-010',8:'Av. Antonio Frederico Ozanan, 4700, Jardim Liberdade, Jundiaí-SP, 13215-485',11:'Av. Marechal Arthur da Costa e Silva, 1561, Jardim Glória, Limeira-SP, 13487-220',25:'Av. Castro Alves, 447, Centro, Marília-SP, 17506-000',23:'Av. Francisco Ferreira Lopes, 101, Vila Lavinia, Mogi das Cruzes-SP, 08735-410',28:'Av. dos Autonomistas, 5600, km 18, Osasco-SP, 06194-060',32:'Av. Professor Luiz Ignácio Anhaia Mello, 1740, Vila Prudente, São Paulo-SP, 03154-000',29:'Av. Independência, 1200, Cidade Alta, Piracicaba-SP, 13419-155',15:'Av. Dr. Roberto de Almeida Vinhas, 7659, Ocian, Praia Grande-SP, 11704-270',22:'Av. Antônio Canhetti, 793, Jardim Cambuí, Presidente Prudente-SP, 19061-545',12:'Av. Dr. Francisco Junqueira, 1500, Centro, Ribeirão Preto-SP, 14010-030',16:'Av. Ipanema, 1126, Vila Angélica, Sorocaba-SP, 18070-671'};
+function dirCalc(){const o={};for(const p of ativos()){const a=posAtual(p);(o[a.loja]=o[a.loja]||[]).push({id:p.id,nome:p.nome,cargo:a.cargo,telefone:p.telefone||'',email:p.email||''});}
+  for(const k of Object.keys(o))o[k].sort((x,y)=>(NIVEL[y.cargo]||0)-(NIVEL[x.cargo]||0)||x.nome.localeCompare(y.nome));return o;}
+const dirLoja=l=>(RETAG()&&PES_ST==='ok'?dirCalc():(DIR.lojas||{}))[l]||[];
+let DIR_T=null;
+function sincDir(){if(!EDITOR||!DB||PES_ST!=='ok'||DIR_ST!=='ok')return;clearTimeout(DIR_T);DIR_T=setTimeout(async()=>{const novo=dirCalc();
+  if(JSON.stringify(novo)===JSON.stringify(DIR.lojas||{}))return;try{await DB.collection('diretorio').doc('atual').set({lojas:novo,atualizadoEm:new Date().toISOString(),atualizadoPor:MEU_ID});}catch(e){}},400);}
+function assinarContatos(){if(PES_ASS||!DB||!RETAG())return;PES_ASS=true;
+  DB.collection('contatos').onSnapshot(s=>{const O={};s.docs.forEach(d=>{if(d.exists)O[d.id]=d.data();});PES=O;PES_ST='ok';render();sincDir();const dk=$('#dlg2 [data-kdlg]');if($('#dlg2').open&&dk&&S.kModo==='ver'&&S.kAtual&&PES[S.kAtual])abrirPes(S.kAtual);},()=>{PES_ST='erro';render();});}
+const fotoSrc=l=>{const f=DIRF[l];return f&&f.id?imgSrc({imagem:f}):'';};
+const bgFoto=l=>{const s=fotoSrc(l);return s?` style="background-image:url('${esc(s).replace(/'/g,'%27')}')"`:'';};
+function vKLojas(){const q=semAcento(S.kq2.trim());
+  const L=LOJAS_AZ.filter(l=>!q||semAcento(l.nome).includes(q)||String(l.num)===q||dirLoja(l.num).some(p=>semAcento(p.nome).includes(q)));
+  return `<div class="filtros"><label>Loja ou nome<input data-kq2 value="${esc(S.kq2)}" placeholder="Ex.: Interlagos ou Wendel" style="min-width:260px"></label></div>
+  ${DIR_ST==='carregando'&&!RETAG()?'<div class="vazio">Lendo os contatos…</div>':L.length?`<div class="kcards">${L.map(l=>{const ps=dirLoja(l.num),g=ps.find(p=>p.cargo==='Gerente');return `<button class="kcard${fotoSrc(l.num)?' foto':''}" data-a="kcard" data-v="${l.num}"${bgFoto(l.num)}><span class="kc-num" aria-hidden="true">${l.num}</span><span class="kc-txt"><b>${esc(l.nome)}</b><small>${g?`Gerente: ${esc(g.nome)}`:ps.length?`${ps.length} contato${ps.length===1?'':'s'}`:'Sem contatos cadastrados'}</small></span></button>`;}).join('')}</div>`:'<div class="vazio">Nenhuma loja com essa busca.</div>'}`;}
+function abrirCartao(n){const l=lojaDe(n);if(!l)return;S.kCard=n;S.kAtual=null;const ps=dirLoja(n),ed=EDITOR&&!!DB,end=ENDERECOS[n]||'',src=fotoSrc(n);
+  $('#dlg2').innerHTML=`<div data-kcard="${n}" class="cartao"><div class="cv-foto${src?' tem':''}"${bgFoto(n)}>
+   <button type="button" class="fechar cv-fechar" data-fechar2>Fechar</button>${src?'':`<span class="cv-num" aria-hidden="true">${n}</span>`}
+   <div class="cv-cab"><span class="cv-marca">Loja do Mecânico</span><h3 id="dlg2Tit">${esc(l.nome)}</h3><p>Filial ${n}, ${esc(l.distrito)}</p>${end?`<p class="cv-end">${esc(end)} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Loja do Mecânico '+end)}" target="_blank" rel="noopener">Ver no mapa</a></p>`:''}</div></div>
+  <div class="dl-body">${ps.length?`<div class="cv-pessoas">${ps.map(p=>`<div class="cv-p"><span class="cv-cargo">${esc(p.cargo)}</span><b>${esc(p.nome)}</b>
+     ${p.telefone?`<span>${telLinks(p.telefone)}</span>`:'<span class="cv-sem">Sem telefone</span>'}${p.email?`<span><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></span>`:'<span class="cv-sem">Sem e-mail</span>'}
+     ${RETAG()&&PES[p.id]?`<button type="button" class="btn lnk" data-kc="traj" data-v="${esc(p.id)}" style="align-self:flex-start;padding:2px 0">Ver trajetória</button>`:''}</div>`).join('')}</div>`:'<p class="sub" style="margin:0">Nenhum contato cadastrado para esta loja.</p>'}
+   ${!src&&!ed?'<p class="sub" style="margin:0">A foto da loja ainda não foi enviada.</p>':''}</div>
+  ${ed?`<div class="dl-pe"><span class="res" id="kfMsg" style="margin-right:auto"></span><label class="btn" style="cursor:pointer">${src?'Trocar foto da loja':'Enviar foto da loja'}<input type="file" accept="image/*" data-kfoto="${n}" hidden></label><button type="button" class="btn pri" data-kc="novo" data-v="${n}">Cadastrar contato</button></div>`:''}</div>`;
+  if(!$('#dlg2').open)$('#dlg2').showModal();}
+$('#dlg2').addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;const k=b.dataset.kc;
+  if(k==='traj'){abrirPes(b.dataset.v);return;}
+  if(k==='voltar'&&S.kCard){abrirCartao(S.kCard);return;}
+  if(k==='novo'){S.kn={loja:b.dataset.v};$('#dlg2').close();location.hash='#contatos-novo';}});
+$('#dlg2').addEventListener('change',async e=>{const t=e.target;if(t.dataset.kfoto==null)return;const fl=t.files&&t.files[0],n=+t.dataset.kfoto,msg=$('#kfMsg');if(!fl)return;
+  if(!/^image\//.test(fl.type)){if(msg)msg.textContent='Escolha um arquivo de imagem.';return;}
+  if(!ASSETS||!DB){if(msg)msg.textContent='Seu perfil não pode enviar fotos.';return;}
+  if(msg)msg.textContent='Enviando a foto…';
+  try{const up=await ASSETS.upload(await comprimir(fl));const reg={id:up.id,em:new Date().toISOString(),por:MEU_ID,...(up.url&&!String(up.url).startsWith('/_blob/')?{url:up.url}:{})};
+    await DB.collection('diretorio').doc('fotos').set({lojas:{...DIRF,[n]:reg},atualizadoEm:reg.em,atualizadoPor:MEU_ID});DIRF={...DIRF,[n]:reg};abrirCartao(n);render();toast('Foto da loja atualizada.');}
+  catch(err){if(msg)msg.textContent=err?.code==='not_granted'?'Seu perfil não pode enviar fotos.':'Não foi possível enviar a foto. Tente de novo.';}});
+$('#dlg2').addEventListener('close',()=>{S.kCard=null;});
+
+/* ===== Serviços de preservação ===== */
+let PRES={},PRES_ST='carregando';
+const PR_TABS=['painel','lista','nova','regras'];
+S.psub='painel';S.pf={loja:'',sit:'',mod:'',de:'',ate:''};S.pn=null;S.pAtual=null;S.pEtapa=null;
+const MOTIVOS_PR={obra:'Obra ou intervenção no imóvel',manutencao:'Manutenção',incidente:'Incidente (arrombamento, sinistro, dano)',seguranca:'Alarme ou CFTV indisponível',fechamento:'Fechamento temporário da loja',outro:'Outro'};
+const SIT_PR={analise:'Em análise',complemento:'Aguardando complemento da loja',recusada:'Recusada',autorizada:'Autorizada, falta enviar à prestadora',prestadora:'Aguardando confirmação da prestadora',contratada:'Contratada',execucao:'Em execução',executada:'Executada, falta validar',validada:'Validada',cancelada:'Cancelada'};
+const SIT_TAG={analise:'i',complemento:'a',recusada:'',autorizada:'a',prestadora:'a',contratada:'i',execucao:'i',executada:'a',validada:'ok',cancelada:''};
+const FALHA_PR={atraso:'Atraso do profissional',falta:'Profissional não compareceu',substituicao:'Substituição do profissional'};
+if(!document.getElementById('dlg4'))document.body.insertAdjacentHTML('beforeend','<dialog id="dlg4" aria-labelledby="dlg4Tit"></dialog>');
+const fDHl=s=>s?`${fD(s)} ${String(s).slice(11,16)}`:'—';
+const horasEntre=(a,b)=>{if(!a||!b)return null;const x=new Date(a),y=new Date(b);return isNaN(x)||isNaN(y)?null:(y-x)/36e5;};
+const hTxt=h=>h==null||isNaN(h)?'—':`${String(Math.round(h*10)/10).replace('.',',')} h`;
+const agoraLocal=()=>{const d=new Date();return `${isoLocal(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;};
+const modalidadePr=r=>{const h=horasEntre(r.solicitadoEm,r.inicioPrev);return h==null?null:(h>=24?'programado':'emergencial');};
+const presList=()=>Object.entries(PRES).map(([id,r])=>({...r,id})).sort((a,b)=>String(b.inicioPrev||'').localeCompare(String(a.inicioPrev||'')));
+function sitPr(r){if(r.cancelamento)return 'cancelada';const a=r.analise||{},f=r.faturamento||{},e=r.execucao||{},p=r.prestadora||{};
+  if(a.decisao==='recusada')return 'recusada';if(f.validadoEm)return 'validada';if(e.fimReal)return 'executada';if(e.inicioReal)return 'execucao';
+  if(p.confirmadoEm)return 'contratada';if(p.enviadoEm)return 'prestadora';if(a.decisao==='autorizada')return 'autorizada';if(a.aguardando)return 'complemento';return 'analise';}
+const prAberta=r=>!['recusada','validada','cancelada'].includes(sitPr(r));
+function horasContratadas(r){const p=r.prestadora||{};let h=+p.horas||horasEntre(p.inicio||r.inicioPrev,p.fim||r.fimPrev)||0;for(const m of (r.mudancas||[]))if(m.autorizado==='s'&&m.confirmado==='s')h+=+m.horasAdic||0;return h;}
+function valorContratado(r){let v=+(r.prestadora||{}).valor||0;for(const m of (r.mudancas||[]))if(m.autorizado==='s'&&m.confirmado==='s')v+=+m.valorAdic||0;return v;}
+function multaPr(r){const c=r.cancelamento;if(!c)return {pct:0,valor:0,ant:null,lim:null};const ini=(r.prestadora||{}).inicio||r.inicioPrev,ant=horasEntre(c.comunicadoEm,ini),lim=modalidadePr(r)==='emergencial'?2:24;
+  if(c.falhaPrestadora==='s')return {pct:0,valor:0,ant,lim,isento:true};const pct=ant!=null&&ant<lim?30:0;return {pct,valor:pct?valorContratado(r)*.3:0,ant,lim};}
+const custoPr=r=>{const f=r.faturamento||{};if(f.validadoEm)return (+f.valorFaturado||0)+(+f.multaFaturada||0);return r.cancelamento?multaPr(r).valor:(sitPr(r)==='recusada'?0:valorContratado(r));};
+function alertasPr(r){const A=[],e=r.execucao||{},f=r.faturamento||{};
+  if(!String(r.zeev||'').trim())A.push(['c','Sem número do chamado no Zeev: a solicitação não é reconhecida pelo procedimento.']);
+  if(e.inicioReal&&e.representante==='n'&&!(e.grNome&&e.grEm))A.push(['c','Plantão sem representante da empresa e sem autorização do Gerente Regional.']);
+  if(e.inicioReal&&e.representante==='n'&&e.grNome&&e.grEm&&e.grEm>e.inicioReal)A.push(['a','Autorização do Gerente Regional registrada depois do início do plantão (precisa ser prévia).']);
+  const hx=horasEntre(e.inicioReal,e.fimReal),hc=horasContratadas(r);if(hx!=null&&hc&&hx>hc+0.25)A.push(['a',`Executado ${hTxt(hx)} para ${hTxt(hc)} contratadas: o excedente precisa de autorização ou ratificação.`]);
+  for(const m of (r.mudancas||[]))if(m.autorizado!=='s')A.push(['a',`${m.tipo==='prorrogacao'?'Prorrogação':'Alteração'} pedida em ${fDHl(m.pedidoEm)} sem autorização da Prevenção.`]);
+  if(e.prestFalha)A.push(['a',`${FALHA_PR[e.prestFalha]||'Falha da prestadora'}${e.atrasoMin?` (${e.atrasoMin} min)`:''}${e.contingencia==='s'?', com contingência':', sem contingência'}. Esse período não pode ser cobrado.`]);
+  if(e.fimReal&&e.registroConfirmado!=='s')A.push(['i','Início e término sem confirmação do responsável pela loja.']);
+  if(f.validadoEm){const prev=valorContratado(r)+multaPr(r).valor,fat=(+f.valorFaturado||0)+(+f.multaFaturada||0);if(fat>prev+0.5)A.push(['c',`Faturado ${moedaBR(fat)}, acima do previsto (${moedaBR(prev)}).`]);
+    if(+f.multaFaturada>0&&r.cancelamento&&!multaPr(r).pct)A.push(['c',multaPr(r).isento?'Multa cobrada em cancelamento por falha da prestadora.':'Multa cobrada com cancelamento dentro do prazo.']);}
+  return A;}
+const opt=(v,t,c)=>`<option value="${esc(v)}"${String(c)===String(v)?' selected':''}>${esc(t)}</option>`;
+const snOp=(nome,v,dis)=>`<span class="op"><label><input type="radio" name="${nome}" value="s"${v==='s'?' checked':''}${dis}><span>Sim</span></label><label><input type="radio" name="${nome}" value="n"${v==='n'?' checked':''}${dis}><span>Não</span></label></span>`;
+
+function vPreservacao(){if(S.psub==='nova'&&!EDITOR)S.psub='painel';
+  const ab=presList().filter(prAberta).length;
+  const tabs=[['painel','Painel'],['lista',`Solicitações${ab?` (${ab} em aberto)`:''}`],...(EDITOR?[['nova','Registrar solicitação']]:[]),['regras','Regras do procedimento']];
+  const head=`<h2 class="tit">Serviços de preservação</h2><p class="sub">A loja continua abrindo o chamado no Zeev. Aqui a Prevenção e Perdas registra cada solicitação e acompanha as 6 etapas do fluxo, da análise à validação do faturamento, para termos a nossa própria base.</p>${subabas('preservacao',tabs,S.psub)}`;
+  if(PRES_ST==='carregando')return head+'<div class="vazio">Lendo as solicitações…</div>';
+  if(PRES_ST!=='ok')return head+'<div class="vazio">A base do VIGIA não respondeu.</div>';
+  return head+({painel:vPrPainel,lista:vPrLista,nova:vPrNova,regras:vPrRegras})[S.psub]();}
+function filtrarPr(){const f=S.pf;return presList().filter(r=>(!f.loja||+r.loja===+f.loja)&&(!f.sit||(f.sit==='aberta'?prAberta(r):sitPr(r)===f.sit))&&(!f.mod||modalidadePr(r)===f.mod)&&(!f.de||String(r.inicioPrev).slice(0,10)>=f.de)&&(!f.ate||String(r.inicioPrev).slice(0,10)<=f.ate));}
+function filtrosPr(comSit){const f=S.pf;
+  return `<div class="filtros"><label>Filial<select data-pf="loja">${opt('','Todas',f.loja)}${LOJAS_AZ.map(l=>opt(l.num,l.nome,f.loja)).join('')}</select></label>
+  <label>Modalidade<select data-pf="mod">${opt('','Todas',f.mod)}${opt('programado','Programado',f.mod)}${opt('emergencial','Emergencial',f.mod)}</select></label>
+  ${comSit?`<label>Situação<select data-pf="sit">${opt('','Todas',f.sit)}${opt('aberta','Em aberto',f.sit)}${Object.entries(SIT_PR).map(([k,t])=>opt(k,t,f.sit)).join('')}</select></label>`:''}
+  <label>Início de<input type="date" data-pf="de" value="${esc(f.de)}"></label><label>Até<input type="date" data-pf="ate" value="${esc(f.ate)}"></label>
+  ${f.loja||f.sit||f.mod||f.de||f.ate?'<button class="limpar" data-a="prlimpa">Limpar filtros</button>':''}</div>`;}
+function vPrLista(){const L=filtrarPr();
+  return `${filtrosPr(true)}<p class="sub">${L.length} solicitaç${L.length===1?'ão':'ões'}. Clique para abrir as etapas.</p>
+  ${L.length?`<div class="tw"><table><thead><tr><th>Zeev</th><th>Filial</th><th>Início previsto</th><th>Modalidade</th><th>Motivo</th><th>Situação</th><th class="n">Horas</th><th class="n">Custo</th><th>Atenção</th></tr></thead><tbody>${L.map(r=>{const al=alertasPr(r),m=modalidadePr(r),s=sitPr(r);return `<tr class="clic" tabindex="0" data-a="pr" data-v="${esc(r.id)}"><td><b>${esc(r.zeev||'sem nº')}</b></td><td>${esc(lojaDe(r.loja)?.nome||'')}</td><td>${fDHl(r.inicioPrev)}</td><td>${m?`<span class="tag ${m==='emergencial'?'c':'i'}">${m==='emergencial'?'Emergencial':'Programado'}</span>`:'—'}</td><td>${esc(MOTIVOS_PR[r.motivo]||'')}</td><td><span class="tag ${SIT_TAG[s]}">${esc(SIT_PR[s])}</span></td><td class="n">${s==='recusada'?'—':hTxt(horasEntre(r.execucao?.inicioReal,r.execucao?.fimReal)??horasContratadas(r))}</td><td class="n">${custoPr(r)?moedaBR(custoPr(r)):'—'}</td><td>${al.length?`<span class="tag ${al.some(a=>a[0]==='c')?'c':'a'}">${al.length} ponto${al.length===1?'':'s'}</span>`:'—'}</td></tr>`;}).join('')}</tbody></table></div>`
+  :`<div class="vazio">${Object.keys(PRES).length?'Nenhuma solicitação com esses filtros.':'Nenhuma solicitação registrada ainda.'}${EDITOR&&!Object.keys(PRES).length?'<p style="margin:12px 0 0"><a class="btn pri" href="#preservacao-nova">Registrar a primeira</a></p>':''}</div>`}`;}
+function vPrPainel(){const L=filtrarPr(),val=L.filter(r=>!['recusada'].includes(sitPr(r))),em=L.filter(r=>modalidadePr(r)==='emergencial').length;
+  const dec=L.filter(r=>r.analise?.decididoEm),tAn=dec.map(r=>horasEntre(r.solicitadoEm,r.analise.decididoEm)).filter(x=>x!=null&&x>=0);
+  const hEx=L.reduce((s,r)=>s+(horasEntre(r.execucao?.inicioReal,r.execucao?.fimReal)||0),0),custo=L.reduce((s,r)=>s+custoPr(r),0);
+  const canc=L.filter(r=>r.cancelamento),multas=canc.reduce((s,r)=>s+((r.faturamento?.validadoEm?+r.faturamento.multaFaturada:multaPr(r).valor)||0),0),cm=canc.filter(r=>multaPr(r).pct).length;
+  const semRep=L.filter(r=>r.execucao?.inicioReal&&r.execucao.representante==='n'),semAut=semRep.filter(r=>!(r.execucao.grNome&&r.execucao.grEm)).length;
+  const falhas=L.filter(r=>r.execucao?.prestFalha).length,rec=L.filter(r=>sitPr(r)==='recusada').length;
+  const kp=(cls,v,t)=>`<div class="kpi ${cls}"><b>${v}</b><span>${t}</span></div>`;
+  const mes={};for(const r of L){const k=String(r.inicioPrev||'').slice(0,7);if(!k)continue;mes[k]=mes[k]||{p:0,e:0};mes[k][modalidadePr(r)==='emergencial'?'e':'p']++;}
+  const ks=Object.keys(mes).sort(),NM=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mx=Math.max(1,...ks.map(k=>mes[k].p+mes[k].e));
+  const g={};for(const r of L){const o=g[r.loja]=g[r.loja]||{n:0,e:0,h:0,c:0,m:0,sr:0,f:0,al:0};o.n++;if(modalidadePr(r)==='emergencial')o.e++;o.h+=horasEntre(r.execucao?.inicioReal,r.execucao?.fimReal)||0;o.c+=custoPr(r);o.m+=multaPr(r).valor;if(r.execucao?.representante==='n'&&!(r.execucao.grNome&&r.execucao.grEm))o.sr++;if(r.execucao?.prestFalha)o.f++;o.al+=alertasPr(r).length;}
+  const gm={};for(const r of L){gm[r.motivo]=(gm[r.motivo]||0)+1;}
+  const pts=L.flatMap(r=>alertasPr(r).filter(a=>a[0]!=='i').map(a=>({r,a}))).slice(0,30);
+  if(!L.length)return `${filtrosPr(false)}<div class="vazio">${Object.keys(PRES).length?'Nenhuma solicitação com esses filtros.':'Nenhuma solicitação registrada ainda.'}${EDITOR&&!Object.keys(PRES).length?'<p style="margin:12px 0 0"><a class="btn pri" href="#preservacao-nova">Registrar a primeira</a></p>':''}</div>`;
+  return `${filtrosPr(false)}
+  <div class="kpis">${kp('l',L.length,`solicitações, ${L.filter(prAberta).length} em aberto`)}${kp(em/L.length>.3?'a':'',pct(em,L.length),'emergenciais (menos de 24 h de antecedência)')}${kp('',tAn.length?hTxt(mediana(tAn)):'—','tempo mediano da solicitação à decisão')}${kp('',hTxt(hEx),'horas de plantão executadas')}${kp('',moedaBR(custo),'custo, validado ou previsto')}${kp(cm?'c':'',moedaBR(multas),`em multas${cm?`, ${cm} cancelamento${cm===1?'':'s'} fora do prazo`:''}`)}${kp(semAut?'c':'',semRep.length,`plantões sem representante${semAut?`, ${semAut} sem autorização do GR`:''}`)}${kp(falhas?'a':'',falhas,'falhas da prestadora (atraso, falta, substituição)')}${kp('',rec,'recusadas')}</div>
+  ${ks.length?`<section class="bloco"><header><h3>Solicitações por mês de início</h3><p><span class="luz i" style="width:9px;height:9px"></span> programado &nbsp; <span class="luz" style="background:var(--laranja);width:9px;height:9px"></span> emergencial</p></header><div class="prmes">${ks.map(k=>{const o=mes[k];return `<div class="pm"><span class="pm-b" title="${o.p} programado, ${o.e} emergencial"><i style="height:${(o.e/mx*100).toFixed(1)}%;background:var(--laranja)"></i><i style="height:${(o.p/mx*100).toFixed(1)}%;background:var(--info)"></i></span><b>${o.p+o.e}</b><small>${NM[+k.slice(5)-1]}/${k.slice(2,4)}</small></div>`;}).join('')}</div></section>`:''}
+  <h3 style="font-size:15px;margin:18px 0 8px">Por filial</h3>
+  <div class="tw"><table><thead><tr><th>Filial</th><th class="n">Solicitações</th><th class="n">Emergenciais</th><th class="n">Horas executadas</th><th class="n">Custo</th><th class="n">Multas</th><th class="n">Sem representante e sem GR</th><th class="n">Falhas da prestadora</th><th class="n">Pontos de atenção</th></tr></thead><tbody>
+  ${Object.entries(g).sort((a,b)=>b[1].c-a[1].c).map(([l,o])=>`<tr class="clic" tabindex="0" data-a="prloja" data-v="${l}"><td><b>${esc(lojaDe(l)?.nome||l)}</b></td><td class="n">${o.n}</td><td class="n">${o.e?`${o.e} <small style="color:var(--muted)">(${pct(o.e,o.n)})</small>`:'—'}</td><td class="n">${o.h?hTxt(o.h):'—'}</td><td class="n">${o.c?moedaBR(o.c):'—'}</td><td class="n">${o.m?`<b style="color:var(--bad)">${moedaBR(o.m)}</b>`:'—'}</td><td class="n">${o.sr?`<b style="color:var(--bad)">${o.sr}</b>`:'—'}</td><td class="n">${o.f||'—'}</td><td class="n">${o.al?`<span class="tag a">${o.al}</span>`:'—'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="cols2" style="margin-top:14px"><section class="bloco"><header><h3>Por motivo</h3></header>${barras(Object.entries(gm).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({t:MOTIVOS_PR[k]||k,n})),L.length)}</section>
+  <section class="bloco"><header><h3>Pontos de atenção</h3><p>Desvios do procedimento encontrados nos registros.</p></header>${pts.length?`<div class="tw" style="border:0;border-radius:0"><table><tbody>${pts.map(({r,a})=>`<tr class="clic" tabindex="0" data-a="pr" data-v="${esc(r.id)}"><td style="white-space:normal"><span class="luz ${a[0]==='c'?'c':'a'}" style="width:9px;height:9px"></span> <b>${esc(lojaDe(r.loja)?.nome||'')}</b>, Zeev ${esc(r.zeev||'sem nº')}<br><small style="color:var(--muted)">${esc(a[1])}</small></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub" style="padding:12px 16px;margin:0">Nenhum desvio encontrado.</p>'}</section></div>`;}
+function vPrRegras(){return `<p class="sub">Resumo do Procedimento dos Serviços de Preservação (LDM-PO-LOW, revisão 00) e do informativo às lojas. O VIGIA aplica estas regras nos alertas e no cálculo da multa.</p>
+  <div class="cols2"><section class="bloco"><header><h3>Classificação (item 6.2)</h3></header><div class="tw" style="border:0;border-radius:0"><table><tbody><tr><td><b>Programado</b></td><td style="white-space:normal">Pedido com 24 horas ou mais de antecedência do início do plantão.</td></tr><tr><td><b>Emergencial</b></td><td style="white-space:normal">Necessidade identificada com menos de 24 horas do início, por ocorrência não programada ou intervenção imediata.</td></tr></tbody></table></div></section>
+  <section class="bloco"><header><h3>Cancelamento e multa (item 6.6)</h3><p>O prazo conta do recebimento da comunicação pela prestadora.</p></header><div class="tw" style="border:0;border-radius:0"><table><thead><tr><th>Modalidade</th><th>Sem multa</th><th>Multa de 30% do plantão</th></tr></thead><tbody><tr><td><b>Programado</b></td><td>24 h antes ou mais</td><td>Menos de 24 h</td></tr><tr><td><b>Emergencial</b></td><td>2 h antes ou mais</td><td>Menos de 2 h</td></tr></tbody></table></div><p class="sub" style="padding:0 16px 12px;margin:0">Sem multa quando o cancelamento vem de falha ou indisponibilidade da prestadora.</p></section></div>
+  <section class="bloco" style="margin-top:14px"><header><h3>O chamado no Zeev precisa trazer (item 6.1)</h3></header><ol style="margin:0;padding:12px 16px 14px 36px;font-size:14px;display:flex;flex-direction:column;gap:4px"><li>Identificação e endereço da loja.</li><li>Justificativa, com breve descrição da ocorrência ou atividade.</li><li>Data e horário previstos de início e término.</li><li>Plantão de 8 ou 12 horas, quando aplicável.</li><li>Nome e contato do responsável pela loja durante o atendimento.</li></ol></section>
+  <section class="bloco" style="margin-top:14px"><header><h3>Regras que viram alerta no VIGIA</h3></header><ul style="margin:0;padding:12px 16px 14px 34px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+   <li>Sem chamado no Zeev e sem autorização da Prevenção, a contratação não é reconhecida.</li><li>Um representante da empresa fica na loja durante todo o plantão; a exceção exige autorização expressa e prévia do Gerente Regional, comunicada à Prevenção (item 6.7).</li>
+   <li>Alteração de horário, duração ou prorrogação precisa de autorização prévia da Prevenção e confirmação da prestadora; período excedente sem autorização não é reconhecido (item 6.5).</li>
+   <li>Atraso, falta ou substituição do profissional é comunicado pela prestadora, que providencia contingência; período sem profissional não é cobrado (item 6.8).</li><li>A cobrança corresponde ao contratado e prestado; multas vêm discriminadas por solicitação (item 6.9).</li></ul></section>`;}
+function vPrNova(){const f=S.pn||(S.pn={solicitadoEm:agoraLocal()}),cs=f.loja?contatosLoja(f.loja):[];
+  return `<form class="form" data-form="prnova" data-keep novalidate style="max-width:960px">
+  <section class="bloco"><header><h3>Etapa 1: solicitação da loja</h3><p>Copie do chamado aberto no Zeev. Os campos seguem o item 6.1 do procedimento.</p></header><div class="grade">
+   <label class="campo">Nº do chamado no Zeev<input name="zeev" maxlength="30" value="${esc(f.zeev||'')}" inputmode="numeric"></label>
+   <label class="campo">Chamado aberto em<input type="datetime-local" name="solicitadoEm" value="${esc(f.solicitadoEm||'')}"></label>
+   ${lojaSelK('loja',f.loja)}
+   ${f.loja&&ENDERECOS[f.loja]?`<p class="full" style="margin:-4px 0 0;font-size:13px;color:var(--muted)">Endereço: ${esc(ENDERECOS[f.loja])}</p>`:''}
+   <label class="campo">Motivo<select name="motivo">${opt('','Selecione',f.motivo)}${Object.entries(MOTIVOS_PR).map(([k,t])=>opt(k,t,f.motivo)).join('')}</select></label>
+   <label class="campo full">Justificativa<textarea name="justificativa" maxlength="800" placeholder="Breve descrição da ocorrência ou atividade que motivou a preservação">${esc(f.justificativa||'')}</textarea></label>
+   <label class="campo">Início previsto<input type="datetime-local" name="inicioPrev" value="${esc(f.inicioPrev||'')}"></label>
+   <label class="campo">Término previsto<input type="datetime-local" name="fimPrev" value="${esc(f.fimPrev||'')}"></label>
+   <div class="campo"><span>Plantão</span><span class="op">${[['8','8 horas'],['12','12 horas'],['na','Não se aplica']].map(([v,t])=>`<label><input type="radio" name="plantao" value="${v}"${f.plantao===v?' checked':''}><span>${t}</span></label>`).join('')}</span></div>
+   <div class="full" id="prModPrev">${prevModalidade(f)}</div>
+   <label class="campo">Responsável pela loja no atendimento<select name="respId">${opt('','Selecione',f.respId)}${cs.map(p=>opt(p.id,`${p.nome} (${posAtual(p).cargo})`,f.respId)).join('')}${opt('outro','Outra pessoa',f.respId)}</select></label>
+   ${f.respId==='outro'?`<label class="campo">Nome do responsável<input name="respNome" maxlength="100" value="${esc(f.respNome||'')}"></label><label class="campo">Telefone do responsável<input name="ktel" inputmode="tel" maxlength="15" value="${esc(f.respTel?fTel(f.respTel):'')}"></label>`:''}
+  </div></section>
+  <div class="rodape"><span class="msg" id="prMsg"></span><button type="button" class="btn" data-a="prlimpanova">Limpar</button><button class="btn pri" type="submit">Registrar solicitação</button></div></form>`;}
+function prevModalidade(f){const h=horasEntre(f.solicitadoEm,f.inicioPrev),d=horasEntre(f.inicioPrev,f.fimPrev);if(h==null)return '<p class="sub" style="margin:0">Informe quando o chamado foi aberto e o início previsto para ver a modalidade.</p>';
+  const m=h>=24?'programado':'emergencial';
+  return `<div class="aviso-mod ${m}"><b>${m==='programado'?'Programado':'Emergencial'}</b>: ${h<0?'o início previsto é anterior à abertura do chamado.':`${hTxt(h)} entre a abertura do chamado e o início previsto.`}${d!=null?` Duração prevista: ${hTxt(d)}${f.plantao&&f.plantao!=='na'&&Math.abs(d-+f.plantao)>0.25?`, diferente do plantão de ${f.plantao} h informado`:''}.`:''}${m==='emergencial'?' Cancelamento sem multa só com 2 horas ou mais de antecedência.':' Cancelamento sem multa só com 24 horas ou mais de antecedência.'}</div>`;}
+async function salvarPr(id,doc,msg){try{await DB.collection('preservacao').doc(id).set(doc);PRES[id]=doc;toast(msg);return true;}catch(e){toast(e?.code==='not_granted'?'Seu perfil não pode alterar este registro.':'Não foi possível salvar. Tente de novo.');return false;}}
+async function registrarPr(form){const f=S.pn||{},msg=$('#prMsg');msg.textContent='';const fd=new FormData(form);
+  for(const k of ['zeev','solicitadoEm','motivo','justificativa','inicioPrev','fimPrev','respNome'])if(fd.has(k))f[k]=String(fd.get(k)||'').trim();
+  f.plantao=String(fd.get('plantao')||f.plantao||'');if(fd.has('ktel'))f.respTel=so(fd.get('ktel'));
+  const falta=[];if(!f.zeev)falta.push('nº do chamado no Zeev');if(!f.solicitadoEm)falta.push('abertura do chamado');if(!f.loja)falta.push('filial');if(!f.motivo)falta.push('motivo');if(!f.justificativa)falta.push('justificativa');
+  if(!f.inicioPrev)falta.push('início previsto');if(!f.fimPrev)falta.push('término previsto');if(!f.plantao)falta.push('plantão');if(!f.respId)falta.push('responsável');
+  if(f.respId==='outro'&&(!f.respNome||String(f.respTel||'').length<10))falta.push('nome e telefone do responsável');
+  if(falta.length){msg.textContent=`Preencha: ${falta.join(', ')}.`;return;}
+  if(f.fimPrev<=f.inicioPrev){msg.textContent='O término previsto precisa ser depois do início.';return;}
+  const dup=presList().find(r=>String(r.zeev).trim()===f.zeev);if(dup&&!form.dataset.confDup){msg.textContent=`O chamado ${f.zeev} já está registrado (${lojaDe(dup.loja)?.nome||''}). Clique em Registrar de novo se for outro atendimento do mesmo chamado.`;form.dataset.confDup='1';return;}
+  if(!DB){msg.textContent='A base do VIGIA não respondeu.';return;}
+  const p=f.respId!=='outro'?PES[f.respId]:null,agora=new Date().toISOString(),id='v'+Date.now().toString(36)+rid();
+  const doc={zeev:f.zeev,solicitadoEm:f.solicitadoEm,loja:+f.loja,motivo:f.motivo,justificativa:f.justificativa,inicioPrev:f.inicioPrev,fimPrev:f.fimPrev,plantao:f.plantao,
+    resp:p?{contatoId:f.respId,nome:p.nome,tel:p.telefone||'',cargo:posAtual(p)?.cargo||''}:{nome:f.respNome,tel:f.respTel},modalidade:modalidadePr(f),criadoEm:agora,criadoPor:MEU_ID,hist:[{em:agora,por:MEU_ID,txt:`Solicitação registrada (${modalidadePr(f)==='emergencial'?'emergencial':'programado'}).`}]};
+  if(await salvarPr(id,doc,'Solicitação registrada.')){S.pn=null;location.hash='#preservacao-lista';setTimeout(()=>abrirPr(id),80);}}
+
+/* --- detalhe com as etapas --- */
+function etapaPr(n,tit,feito,corpo,form,quando){const ed=EDITOR&&!!DB,aberto=S.pEtapa!=null&&String(S.pEtapa)===String(n);
+  return `<section class="bloco etapa-pr ${feito?'feita':''}"><header class="ep-h"><span class="ep-n">${n}</span><div><h3>${tit}</h3>${quando?`<p>${quando}</p>`:''}</div>${ed&&form&&!aberto?`<button type="button" class="btn peq" data-pe="${n}">${feito?'Editar':'Preencher'}</button>`:''}</header>
+  ${aberto&&form?`<form data-form="pretapa" data-etapa="${n}" novalidate><div class="grade">${form}</div><div class="linha-acoes" style="padding:0 16px 14px"><span class="msg erro" data-pemsg style="color:var(--bad);font-size:13px;margin-right:auto"></span><button type="button" class="btn" data-pe="">Cancelar</button><button class="btn pri" type="submit">Salvar etapa</button></div></form>`:corpo?`<div class="ep-c">${corpo}</div>`:''}</section>`;}
+const lin=(t,v)=>`<div><small>${t}</small>${v}</div>`;
+function abrirPr(id){const r0=PRES[id];if(!r0)return;if(S.pAtual!==id)S.pEtapa=null;S.pAtual=id;const r={...r0,id},s=sitPr(r),m=modalidadePr(r),a=r.analise||{},p=r.prestadora||{},e=r.execucao||{},f=r.faturamento||{},c=r.cancelamento,al=alertasPr(r),mt=multaPr(r);
+  const aut=a.decisao==='autorizada',dt=(n,v,t)=>`<label class="campo">${t}<input type="datetime-local" name="${n}" value="${esc(v||'')}"></label>`;
+  const e1=`<div class="resumo">${lin('Chamado no Zeev',esc(r.zeev||'sem nº'))}${lin('Aberto em',fDHl(r.solicitadoEm))}${lin('Início previsto',fDHl(r.inicioPrev))}${lin('Término previsto',fDHl(r.fimPrev))}${lin('Plantão',r.plantao==='na'?'Não se aplica':`${esc(r.plantao)} horas`)}${lin('Motivo',esc(MOTIVOS_PR[r.motivo]||''))}${lin('Responsável na loja',`${esc(r.resp?.nome||'')}${r.resp?.tel?`<br>${telLinks(r.resp.tel)}`:''}`)}${lin('Endereço',esc(ENDERECOS[r.loja]||'—'))}</div><p style="margin:10px 0 0;font-size:14px">${esc(r.justificativa||'')}</p>`;
+  const f1=`<label class="campo">Nº do chamado no Zeev<input name="zeev" maxlength="30" value="${esc(r.zeev||'')}"></label>${dt('solicitadoEm',r.solicitadoEm,'Chamado aberto em')}<label class="campo">Motivo<select name="motivo">${Object.entries(MOTIVOS_PR).map(([k,t])=>opt(k,t,r.motivo)).join('')}</select></label>
+    <label class="campo full">Justificativa<textarea name="justificativa" maxlength="800">${esc(r.justificativa||'')}</textarea></label>${dt('inicioPrev',r.inicioPrev,'Início previsto')}${dt('fimPrev',r.fimPrev,'Término previsto')}
+    <label class="campo">Plantão<select name="plantao">${opt('8','8 horas',r.plantao)}${opt('12','12 horas',r.plantao)}${opt('na','Não se aplica',r.plantao)}</select></label>`;
+  const comp=(a.complementos||[]).map(x=>`<li>${esc(x.txt)}<small>Pedido em ${fDHl(x.em)}${x.respEm?`, recebido em ${fDHl(x.respEm)}`:', aguardando a loja'}</small></li>`).join('');
+  const e2=a.decisao?`<div class="resumo">${lin('Decisão',a.decisao==='autorizada'?'<span class="tag ok">Autorizada</span>':'<span class="tag c">Recusada</span>')}${lin('Decidido em',fDHl(a.decididoEm))}${lin('Tempo de análise',hTxt(horasEntre(r.solicitadoEm,a.decididoEm)))}</div>${a.motivoRecusa?`<p style="margin:8px 0 0;font-size:14px">Motivo: ${esc(a.motivoRecusa)}</p>`:''}${comp?`<ol class="hist" style="padding:10px 0 0">${comp}</ol>`:''}`
+    :`<p class="sub" style="margin:0">${a.aguardando?'Aguardando a loja complementar as informações.':'Aguardando a análise da Prevenção e Perdas.'}</p>${comp?`<ol class="hist" style="padding:10px 0 0">${comp}</ol>`:''}`;
+  const f2=`<div class="campo full"><span>As informações são suficientes?</span>${snOp('suficiente',a.decisao?'s':a.aguardando?'n':'','')}</div>
+    <label class="campo full so-comp">O que falta (vai para o histórico)<input name="complemento" maxlength="300" placeholder="Ex.: horário de término e contato do responsável"></label>
+    ${a.aguardando?'<label class="chk full"><input type="checkbox" name="compRecebido" value="s"> A loja enviou o complemento</label>':''}
+    <div class="campo full so-dec"><span>Decisão</span><span class="op"><label><input type="radio" name="decisao" value="autorizada"${a.decisao==='autorizada'?' checked':''}><span>Autorizar</span></label><label><input type="radio" name="decisao" value="recusada"${a.decisao==='recusada'?' checked':''}><span>Recusar</span></label></span></div>
+    <div class="so-dec" style="display:contents">${dt('decididoEm',a.decididoEm||agoraLocal(),'Decidido em')}<label class="campo" style="grid-column:span 2">Motivo da recusa<input name="motivoRecusa" maxlength="300" value="${esc(a.motivoRecusa||'')}" placeholder="Só se recusar"></label></div>`;
+  const prests=[...new Set(presList().map(x=>x.prestadora?.nome).filter(Boolean))];
+  const e3=p.enviadoEm?`<div class="resumo">${lin('Prestadora',esc(p.nome||''))}${lin('Pedido enviado em',fDHl(p.enviadoEm))}</div>`:'';
+  const f3=`<label class="campo">Prestadora<input name="nome" list="prestList" maxlength="80" value="${esc(p.nome||'')}"><datalist id="prestList">${prests.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>${dt('enviadoEm',p.enviadoEm||agoraLocal(),'Pedido enviado em')}`;
+  const e4=p.confirmadoEm?`<div class="resumo">${lin('Confirmado em',fDHl(p.confirmadoEm))}${lin('Profissional disponível',p.disponivel==='n'?'<span class="tag c">Não</span>':'Sim')}${lin('Início',fDHl(p.inicio))}${lin('Término',fDHl(p.fim))}${lin('Duração',hTxt(+p.horas||horasEntre(p.inicio,p.fim)))}${lin('Valor',p.valor?moedaBR(p.valor):'—')}</div>`:'';
+  const f4=`${dt('confirmadoEm',p.confirmadoEm||agoraLocal(),'Prestadora confirmou em')}<div class="campo"><span>Profissional disponível</span>${snOp('disponivel',p.disponivel||'s','')}</div>${dt('inicio',p.inicio||r.inicioPrev,'Início confirmado')}${dt('fim',p.fim||r.fimPrev,'Término confirmado')}
+    <label class="campo">Duração do plantão (h)<input type="number" name="horas" min="0" step="0.5" value="${esc(p.horas||(r.plantao!=='na'?r.plantao:''))}"></label><label class="campo">Valor do serviço (R$)<input type="number" name="valor" min="0" step="0.01" value="${esc(p.valor||'')}"></label>`;
+  const mud=(r.mudancas||[]).map(x=>`<tr><td>${x.tipo==='prorrogacao'?'Prorrogação':'Alteração'}</td><td>${fDHl(x.pedidoEm)}</td><td style="white-space:normal">${esc(x.descricao||'')}</td><td class="n">${x.horasAdic?hTxt(+x.horasAdic):'—'}</td><td class="n">${x.valorAdic?moedaBR(x.valorAdic):'—'}</td><td>${x.autorizado==='s'?'<span class="tag ok">autorizada</span>':'<span class="tag c">sem autorização</span>'} ${x.confirmado==='s'?'<span class="tag">prestadora confirmou</span>':'<span class="tag a">sem confirmação</span>'}</td></tr>`).join('');
+  const eM=mud?`<div class="tw" style="border:0"><table><thead><tr><th>Tipo</th><th>Pedido em</th><th>O que muda</th><th class="n">Horas</th><th class="n">Valor</th><th>Situação</th></tr></thead><tbody>${mud}</tbody></table></div>`:'<p class="sub" style="margin:0">Nenhuma alteração ou prorrogação.</p>';
+  const fM=`<div class="campo"><span>Tipo</span><span class="op"><label><input type="radio" name="tipo" value="prorrogacao" checked><span>Prorrogação</span></label><label><input type="radio" name="tipo" value="alteracao"><span>Alteração de horário ou duração</span></label></span></div>${dt('pedidoEm',agoraLocal(),'Pedido em')}
+    <label class="campo full">O que muda<input name="descricao" maxlength="300" placeholder="Ex.: estender até 08:00 do dia seguinte"></label><label class="campo">Horas adicionais<input type="number" name="horasAdic" step="0.5" value=""></label><label class="campo">Valor adicional (R$)<input type="number" name="valorAdic" min="0" step="0.01"></label>
+    <div class="campo"><span>Autorizada pela Prevenção</span>${snOp('autorizado','s','')}</div><div class="campo"><span>Prestadora confirmou</span>${snOp('confirmado','s','')}</div>`;
+  const eC=c?`<div class="resumo">${lin('Prestadora recebeu em',fDHl(c.comunicadoEm))}${lin('Antecedência',hTxt(mt.ant))}${lin('Regra',`${mt.lim} h (${m==='emergencial'?'emergencial':'programado'})`)}${lin('Multa',mt.isento?'Isento: falha da prestadora':mt.pct?`<b style="color:var(--bad)">30%, ${moedaBR(mt.valor)}</b>`:'Sem multa')}</div>${c.motivo?`<p style="margin:8px 0 0;font-size:14px">${esc(c.motivo)}</p>`:''}`:'<p class="sub" style="margin:0">Sem cancelamento.</p>';
+  const fC=`${dt('comunicadoEm',c?.comunicadoEm||agoraLocal(),'Prestadora recebeu o cancelamento em')}<div class="campo"><span>Cancelamento por falha da prestadora</span>${snOp('falhaPrestadora',c?.falhaPrestadora||'n','')}</div><label class="campo full">Motivo<input name="motivo" maxlength="300" value="${esc(c?.motivo||'')}"></label>${c?'<label class="chk full"><input type="checkbox" name="desfazer" value="s"> Desfazer o cancelamento</label>':''}`;
+  const hx=horasEntre(e.inicioReal,e.fimReal);
+  const e5=e.inicioReal?`<div class="resumo">${lin('Início',fDHl(e.inicioReal))}${lin('Término',e.fimReal?fDHl(e.fimReal):'em andamento')}${lin('Executado',hTxt(hx))}${lin('Agente',esc(e.agente||'—'))}${lin('Representante da empresa',e.representante==='n'?(e.grNome&&e.grEm?`Não, autorizado por ${esc(e.grNome)} (GR) em ${fDHl(e.grEm)}`:'<b style="color:var(--bad)">Não, sem autorização do GR</b>'):'Sim')}${lin('Registro confirmado pela loja',e.registroConfirmado==='s'?'Sim':'Não')}${lin('Falha da prestadora',e.prestFalha?`${esc(FALHA_PR[e.prestFalha])}${e.atrasoMin?`, ${e.atrasoMin} min`:''}`:'Nenhuma')}</div>${e.ocorrencias?`<p style="margin:8px 0 0;font-size:14px">Ocorrências: ${esc(e.ocorrencias)}</p>`:''}`:'';
+  const f5=`${dt('inicioReal',e.inicioReal||p.inicio||r.inicioPrev,'Início real')}${dt('fimReal',e.fimReal||'','Término real')}<label class="campo">Agente de preservação<input name="agente" maxlength="100" value="${esc(e.agente||'')}"></label>
+    <div class="campo"><span>Representante da empresa na loja o plantão todo</span>${snOp('representante',e.representante||'s','')}</div><div class="campo"><span>Início e término confirmados pela loja</span>${snOp('registroConfirmado',e.registroConfirmado||'','')}</div>
+    <div class="so-gr" style="display:contents"><label class="campo">Gerente Regional que autorizou<input name="grNome" maxlength="100" value="${esc(e.grNome||'')}" placeholder="Em branco se não houve autorização"></label>${dt('grEm',e.grEm,'Autorização do GR em')}</div>
+    <label class="campo">Falha da prestadora<select name="prestFalha">${opt('','Nenhuma',e.prestFalha||'')}${Object.entries(FALHA_PR).map(([k,t])=>opt(k,t,e.prestFalha)).join('')}</select></label><label class="campo">Atraso (min)<input type="number" name="atrasoMin" min="0" value="${esc(e.atrasoMin||'')}"></label><div class="campo"><span>Houve contingência</span>${snOp('contingencia',e.contingencia||'','')}</div>
+    <label class="campo full">Ocorrências durante o plantão<textarea name="ocorrencias" maxlength="800">${esc(e.ocorrencias||'')}</textarea></label>`;
+  const prev=valorContratado(r)+mt.valor;
+  const e6=f.validadoEm?`<div class="resumo">${lin('Previsto',moedaBR(prev))}${lin('Faturado',moedaBR(+f.valorFaturado||0))}${lin('Multa faturada',+f.multaFaturada?moedaBR(f.multaFaturada):'—')}${lin('Validado em',fDHl(f.validadoEm))}</div>${f.obs?`<p style="margin:8px 0 0;font-size:14px">${esc(f.obs)}</p>`:''}`:`<p class="sub" style="margin:0">Previsto para conferência: ${moedaBR(prev)}${mt.valor?` (inclui multa de ${moedaBR(mt.valor)})`:''}.</p>`;
+  const f6=`<label class="campo">Valor faturado do serviço (R$)<input type="number" name="valorFaturado" min="0" step="0.01" value="${esc(f.valorFaturado??(c?'':valorContratado(r)||''))}"></label><label class="campo">Multa faturada (R$)<input type="number" name="multaFaturada" min="0" step="0.01" value="${esc(f.multaFaturada??(mt.valor?mt.valor.toFixed(2):''))}"></label>${dt('validadoEm',f.validadoEm||agoraLocal(),'Validado em')}<label class="campo full">Observação da conferência<input name="obs" maxlength="300" value="${esc(f.obs||'')}"></label>`;
+  const recusada=s==='recusada',cancel=!!c;
+  const blocos=[etapaPr(1,'Solicitação da loja (Zeev)',true,e1,f1,`Registrada em ${fDH(r.criadoEm)}`),etapaPr(2,'Análise da Prevenção e Perdas',!!a.decisao,e2,f2)];
+  if(aut){blocos.push(etapaPr(3,'Encaminhamento à prestadora',!!p.enviadoEm,e3,f3));
+    if(p.enviadoEm)blocos.push(etapaPr(4,'Confirmação da prestadora',!!p.confirmadoEm,e4,f4,'Contratação efetivada só com a autorização e a confirmação de disponibilidade'));
+    blocos.push(etapaPr('M','Alterações e prorrogações (item 6.5)',!!mud,eM,fM));blocos.push(etapaPr('C','Cancelamento (item 6.6)',cancel,eC,fC));
+    if(p.confirmadoEm&&!cancel)blocos.push(etapaPr(5,'Execução do plantão',!!e.fimReal,e5,f5));
+    if(e.fimReal||cancel)blocos.push(etapaPr(6,'Validação e faturamento',!!f.validadoEm,e6,f6));}
+  const hist=(r.hist||[]).slice().reverse();
+  $('#dlg4').innerHTML=`<div class="dl-top"><div><h3 id="dlg4Tit">${esc(lojaDe(r.loja)?.nome||'')}: Zeev ${esc(r.zeev||'sem nº')}</h3><p><span class="tag ${SIT_TAG[s]}">${esc(SIT_PR[s])}</span> ${m?`<span class="tag ${m==='emergencial'?'c':'i'}">${m==='emergencial'?'Emergencial':'Programado'}</span>`:''} Início previsto ${fDHl(r.inicioPrev)}</p></div><button type="button" class="fechar" data-pfechar>Fechar</button></div>
+  <div class="dl-body">${al.length?`<div class="pr-al">${al.map(x=>`<p class="${x[0]}"><span class="luz ${x[0]==='i'?'i':x[0]}" style="width:9px;height:9px"></span> ${esc(x[1])}</p>`).join('')}</div>`:''}
+  ${blocos.join('')}${recusada?'<p class="sub" style="margin:0">Solicitação recusada: o fluxo termina aqui.</p>':''}
+  ${hist.length?`<details class="bloco" style="padding:0"><summary style="padding:12px 16px;cursor:pointer;font-weight:700">Histórico</summary><ol class="hist">${hist.map(h=>`<li>${esc(h.txt)}<small>${fDH(h.em)}${h.por?`, <span data-uid="${esc(h.por)}">${esc(NOMES[h.por]||'')}</span>`:''}</small></li>`).join('')}</ol></details>`:''}</div>`;
+  if(!$('#dlg4').open)$('#dlg4').showModal();const sc=$('#dlg4 form[data-form="pretapa"]');if(sc)sc.scrollIntoView({block:'nearest'});ajustaFormPr();nomes(hist.map(h=>h.por).filter(Boolean));}
+function ajustaFormPr(){const f=$('#dlg4 form[data-form="pretapa"]');if(!f)return;const v=n=>f.querySelector(`input[name="${n}"]:checked`)?.value||'';
+  f.querySelectorAll('.so-comp').forEach(x=>x.style.display=v('suficiente')==='n'?'':'none');f.querySelectorAll('.so-dec').forEach(x=>x.style.display=v('suficiente')==='s'?'':'none');
+  f.querySelectorAll('.so-gr').forEach(x=>x.style.display=v('representante')==='n'?'contents':'none');}
+async function salvarEtapaPr(form){const id=S.pAtual,r=JSON.parse(JSON.stringify(PRES[id]||{})),n=form.dataset.etapa,fd=new FormData(form),g=k=>String(fd.get(k)??'').trim(),msg=form.querySelector('[data-pemsg]');msg.textContent='';
+  const agora=new Date().toISOString();let txt='';const erro=t=>{msg.textContent=t;return false;};
+  if(n==='1'){if(!g('zeev'))return erro('Informe o nº do chamado.');if(!g('inicioPrev')||!g('fimPrev')||g('fimPrev')<=g('inicioPrev'))return erro('Confira o início e o término previstos.');
+    Object.assign(r,{zeev:g('zeev'),solicitadoEm:g('solicitadoEm'),motivo:g('motivo'),justificativa:g('justificativa'),inicioPrev:g('inicioPrev'),fimPrev:g('fimPrev'),plantao:g('plantao')});r.modalidade=modalidadePr(r);txt='Solicitação corrigida.';}
+  if(n==='2'){const a=r.analise=r.analise||{};a.complementos=a.complementos||[];const suf=g('suficiente');
+    if(fd.get('compRecebido')){const u=a.complementos.slice().reverse().find(x=>!x.respEm);if(u)u.respEm=agoraLocal();a.aguardando=false;txt='Complemento recebido da loja.';}
+    if(suf==='n'){if(!g('complemento')&&!txt)return erro('Diga o que falta.');if(g('complemento')){a.complementos.push({em:agoraLocal(),txt:g('complemento')});a.aguardando=true;delete a.decisao;txt='Pedido de complemento à loja.';}}
+    else if(suf==='s'){const d=g('decisao');if(!d)return erro('Escolha autorizar ou recusar.');if(d==='recusada'&&!g('motivoRecusa'))return erro('Informe o motivo da recusa.');
+      Object.assign(a,{decisao:d,decididoEm:g('decididoEm'),motivoRecusa:d==='recusada'?g('motivoRecusa'):'',aguardando:false});txt=d==='autorizada'?'Solicitação autorizada.':`Solicitação recusada: ${g('motivoRecusa')}.`;}
+    else if(!txt)return erro('Responda se as informações são suficientes.');}
+  if(n==='3'){if(!g('nome'))return erro('Informe a prestadora.');r.prestadora={...(r.prestadora||{}),nome:g('nome'),enviadoEm:g('enviadoEm')};txt=`Pedido enviado à ${g('nome')}.`;}
+  if(n==='4'){if(!g('confirmadoEm'))return erro('Informe quando a prestadora confirmou.');if(g('fim')&&g('inicio')&&g('fim')<=g('inicio'))return erro('Confira início e término.');
+    r.prestadora={...(r.prestadora||{}),confirmadoEm:g('confirmadoEm'),disponivel:g('disponivel'),inicio:g('inicio'),fim:g('fim'),horas:+g('horas')||null,valor:+g('valor')||0};txt=g('disponivel')==='n'?'Prestadora sem profissional disponível.':`Contratação efetivada${+g('valor')?` (${moedaBR(+g('valor'))})`:''}.`;}
+  if(n==='M'){if(!g('descricao'))return erro('Descreva o que muda.');(r.mudancas=r.mudancas||[]).push({tipo:g('tipo'),pedidoEm:g('pedidoEm'),descricao:g('descricao'),horasAdic:+g('horasAdic')||0,valorAdic:+g('valorAdic')||0,autorizado:g('autorizado'),confirmado:g('confirmado')});
+    txt=`${g('tipo')==='prorrogacao'?'Prorrogação':'Alteração'} registrada${g('autorizado')==='s'?', autorizada':', sem autorização'}.`;}
+  if(n==='C'){if(fd.get('desfazer')){delete r.cancelamento;txt='Cancelamento desfeito.';}else{if(!g('comunicadoEm'))return erro('Informe quando a prestadora recebeu o cancelamento.');
+    r.cancelamento={comunicadoEm:g('comunicadoEm'),falhaPrestadora:g('falhaPrestadora'),motivo:g('motivo')};const mt=multaPr(r);txt=`Cancelamento registrado${mt.pct?`, multa de 30% (${moedaBR(mt.valor)})`:mt.isento?', sem multa por falha da prestadora':', dentro do prazo'}.`;}}
+  if(n==='5'){if(!g('inicioReal'))return erro('Informe o início real.');if(g('fimReal')&&g('fimReal')<=g('inicioReal'))return erro('O término precisa ser depois do início.');
+    r.execucao={inicioReal:g('inicioReal'),fimReal:g('fimReal'),agente:g('agente'),representante:g('representante'),registroConfirmado:g('registroConfirmado'),grNome:g('representante')==='n'?g('grNome'):'',grEm:g('representante')==='n'?g('grEm'):'',prestFalha:g('prestFalha'),atrasoMin:+g('atrasoMin')||0,contingencia:g('contingencia'),ocorrencias:g('ocorrencias')};
+    txt=g('fimReal')?`Plantão executado (${hTxt(horasEntre(g('inicioReal'),g('fimReal')))}).`:'Plantão iniciado.';}
+  if(n==='6'){if(!g('validadoEm'))return erro('Informe a data da validação.');r.faturamento={valorFaturado:+g('valorFaturado')||0,multaFaturada:+g('multaFaturada')||0,validadoEm:g('validadoEm'),obs:g('obs')};txt=`Faturamento validado: ${moedaBR((+g('valorFaturado')||0)+(+g('multaFaturada')||0))}.`;}
+  r.hist=[...(r.hist||[]),{em:agora,por:MEU_ID,txt}].slice(-80);r.atualizadoEm=agora;r.atualizadoPor=MEU_ID;
+  if(await salvarPr(id,r,'Etapa salva.')){S.pEtapa=null;abrirPr(id);render();}}
+$('#dlg4').addEventListener('click',e=>{if(e.target.closest('[data-pfechar]')){$('#dlg4').close();return;}const b=e.target.closest('[data-pe]');if(b&&S.pAtual){S.pEtapa=b.dataset.pe||null;abrirPr(S.pAtual);}});
+$('#dlg4').addEventListener('change',e=>{if(e.target.type==='radio')ajustaFormPr();});
+$('#dlg4').addEventListener('submit',e=>{const f=e.target;if(f.dataset.form!=='pretapa')return;e.preventDefault();e.stopPropagation();salvarEtapaPr(f);});
+$('#dlg4').addEventListener('close',()=>{S.pEtapa=null;});
+
+/* ===== Radar das filiais: cruzamento dos indicadores ===== */
+S.rsort=null;S.rx='dispFora';S.ry='prEm';
+const IND=[
+ {k:'boAb',g:'B.O. online',n:'B.O. em aberto'},{k:'boCr',g:'B.O. online',n:'B.O. fora do prazo'},
+ {k:'disp',g:'Alarmes',n:'Disparos'},{k:'dispFora',g:'Alarmes',n:'Disparos fora do horário'},{k:'semRest',g:'Alarmes',n:'Disparos sem restauração'},{k:'com',g:'Alarmes',n:'Falhas de comunicação'},
+ {k:'pend',g:'Patrimônio',n:'Pendências do patrimônio'},
+ {k:'procNC',g:'Registros',n:'Processos não cumpridos'},{k:'furtos',g:'Registros',n:'Furtos evitados',pos:true},{k:'chAb',g:'Registros',n:'Chamados de manutenção abertos'},
+ {k:'prN',g:'Preservação',n:'Solicitações de preservação'},{k:'prEm',g:'Preservação',n:'Preservações emergenciais'},{k:'prCusto',g:'Preservação',n:'Custo de preservação',fmt:'moeda'},{k:'prNC',g:'Preservação',n:'Plantões sem representante e sem GR'},
+ {k:'gerDias',g:'Gestores',n:'Gerente na loja há',fmt:'tempo',info:true}];
+const PRESETS=[
+ {x:'dispFora',y:'prEm',t:'Alarme fora do horário × preservação emergencial',d:'Loja com alarme instável fora do expediente pede mais preservação de última hora?'},
+ {x:'semRest',y:'chAb',t:'Disparo sem restauração × chamado de manutenção',d:'Onde a zona não restaura, já existe chamado de manutenção aberto?'},
+ {x:'procNC',y:'furtos',t:'Processo não cumprido × furto evitado',d:'Onde o processo falha e onde a equipe consegue evitar o furto.'},
+ {x:'gerDias',y:'procNC',t:'Tempo do gerente × processo não cumprido',d:'Gestão recente coincide com mais desconformidade nos processos?'},
+ {x:'pend',y:'boAb',t:'Pendência do patrimônio × B.O. em aberto',d:'Câmera ou zona com chamado aberto onde há furto em tratativa.'}];
+function indicadoresLoja(){const L=lista(),V={};for(const l of LOJAS)V[l.num]={};const set=(l,k,v)=>{if(V[l])V[l][k]=(V[l][k]||0)+v;};
+  for(const s of L){if(aberta(s))set(s.loja,'boAb',1);if(aberta(s)&&situacao(s).sev==='c')set(s.loja,'boCr',1);}
+  for(const r of ALR){if(!(+r.loja>0)||r.cat==='restauracao')continue;if(r.cat==='disparo'){set(r.loja,'disp',1);if(r.fora)set(r.loja,'dispFora',1);}if(r.cat==='comunicacao')set(r.loja,'com',1);}
+  for(const p of PARES)if(p.seg==null&&p.k[0]==='L')set(+p.k.slice(1),'semRest',1);
+  for(const l of LOJAS){const q=pendPat(l.num);if(q)set(l.num,'pend',q);}
+  for(const r of Object.values(REG)){if(r.status==='cancelado')continue;if(r.tipo==='processo'&&r.resultado==='nao_conforme')set(r.loja,'procNC',1);if(r.tipo==='furto')set(r.loja,'furtos',1);if(r.status==='aberto')set(r.loja,'chAb',1);}
+  for(const r of Object.values(PRES)){if(sitPr(r)==='recusada')continue;set(r.loja,'prN',1);if(modalidadePr(r)==='emergencial')set(r.loja,'prEm',1);set(r.loja,'prCusto',custoPr(r));if(r.execucao?.inicioReal&&r.execucao.representante==='n'&&!(r.execucao.grNome&&r.execucao.grEm))set(r.loja,'prNC',1);}
+  for(const p of ativos()){const a=posAtual(p);if(a.cargo!=='Gerente')continue;const t=tempoLoja(p);if(t!=null&&V[a.loja])V[a.loja].gerDias=Math.max(V[a.loja].gerDias||0,t);}
+  return V;}
+const fmtInd=(i,v)=>v==null||v===0&&i.info?'—':i.fmt==='moeda'?(v?moedaBR(v):'—'):i.fmt==='tempo'?idadeTxt(v):(v||'—');
+function vRadar(){const V=indicadoresLoja(),heat=IND.filter(i=>!i.info),mx={};for(const i of IND)mx[i.k]=Math.max(0,...LOJAS.map(l=>V[l.num][i.k]||0));
+  const top3={};for(const i of heat.filter(i=>!i.pos)){const vs=LOJAS.map(l=>V[l.num][i.k]||0).filter(v=>v>0).sort((a,b)=>b-a),cut=vs[Math.min(2,vs.length-1)];for(const l of LOJAS){const v=V[l.num][i.k]||0;if(v>0&&v>=cut)(top3[l.num]=top3[l.num]||[]).push(i.n);}}
+  const rows=LOJAS.slice();const sk=S.rsort;
+  rows.sort((a,b)=>sk?((V[b.num][sk]||0)-(V[a.num][sk]||0)):((top3[b.num]||[]).length-(top3[a.num]||[]).length||a.nome.localeCompare(b.nome)));
+  const grupos=[...new Set(IND.map(i=>i.g))];
+  const cel=(i,v)=>{if(i.info)return `<td class="n">${fmtInd(i,v)}</td>`;const r=mx[i.k]?(v||0)/mx[i.k]:0;return `<td class="n hm${i.pos?' pos':''}" style="--h:${(r*100).toFixed(0)}%"${v?` title="${esc(i.n)}: ${esc(String(fmtInd(i,v)))}"`:''}>${fmtInd(i,v)}</td>`;};
+  return `<h2 class="tit">Radar das filiais</h2><p class="sub">Todos os indicadores do VIGIA por loja, num mapa de calor: quanto mais forte a cor, mais perto a loja está do maior valor da rede naquele indicador. Abaixo, cruze dois indicadores para ver se andam juntos.</p>
+  <div class="tw"><table class="radar-t"><thead><tr><th rowspan="2">Filial</th><th rowspan="2" class="n"><button class="th-b${!sk?' on':''}" data-a="rsort" data-v="">No topo 3</button></th>${grupos.map(g=>`<th colspan="${IND.filter(i=>i.g===g).length}" class="c gr">${esc(g)}</th>`).join('')}</tr>
+  <tr>${IND.map(i=>`<th class="n">${i.info?esc(i.n):`<button class="th-b${sk===i.k?' on':''}" data-a="rsort" data-v="${i.k}" title="Ordenar por ${esc(i.n)}">${esc(i.n)}</button>`}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(l=>{const t=top3[l.num]||[];return `<tr><td><b>${esc(l.nome)}</b> <small style="color:var(--muted)">${l.num}</small></td><td class="n">${t.length?`<span class="tag ${t.length>=3?'c':'a'}" title="${esc(t.join(', '))}">${t.length}</span>`:'—'}</td>${IND.map(i=>cel(i,V[l.num][i.k])).join('')}</tr>`;}).join('')}</tbody></table></div>
+  <div class="legenda"><span>No topo 3: em quantos indicadores de risco a loja está entre as três maiores da rede. Furtos evitados aparecem em verde e não contam como risco.</span><span>Alarmes: período dos relatórios incluídos${ALR.length?` (${periodoAlr()})`:''}. Os demais módulos: tudo o que está registrado; preservação recusada fica fora.</span></div>
+  ${vCruzamento(V)}`;}
+function vCruzamento(V){const ix=IND.find(i=>i.k===S.rx)||IND[0],iy=IND.find(i=>i.k===S.ry)||IND[1],sel=(nome,c)=>`<select data-rx="${nome}">${IND.map(i=>opt(i.k,`${i.g}: ${i.n}`,c)).join('')}</select>`;
+  const pts=LOJAS.map(l=>({l,x:V[l.num][ix.k]||0,y:V[l.num][iy.k]||0})),comDado=pts.filter(p=>p.x||p.y);
+  const med=a=>{const s=a.filter(v=>v>0);return s.length?mediana(s):0;},mxx=med(pts.map(p=>p.x)),myy=med(pts.map(p=>p.y));
+  const ambos=pts.filter(p=>p.x>=mxx&&p.y>=myy&&p.x>0&&p.y>0).sort((a,b)=>(b.x/(Math.max(1,...pts.map(q=>q.x))))+(b.y/(Math.max(1,...pts.map(q=>q.y))))-(a.x/(Math.max(1,...pts.map(q=>q.x))))-(a.y/(Math.max(1,...pts.map(q=>q.y)))));
+  const W=640,H=340,pl=48,pr=16,pt=16,pb=40,X=Math.max(1,...pts.map(p=>p.x)),Y=Math.max(1,...pts.map(p=>p.y));
+  const sx=v=>pl+Math.sqrt(Math.max(0,v)/X)*(W-pl-pr),sy=v=>H-pb-Math.sqrt(Math.max(0,v)/Y)*(H-pt-pb),fx=v=>ix.fmt==='moeda'?moedaBR(v):ix.fmt==='tempo'?idadeTxt(v):String(Math.round(v)),fy=v=>iy.fmt==='moeda'?moedaBR(v):iy.fmt==='tempo'?idadeTxt(v):String(Math.round(v));
+  const pre=PRESETS.find(p=>p.x===ix.k&&p.y===iy.k);
+  const svg=`<svg viewBox="0 0 ${W} ${H}" class="cz" role="img" aria-label="Cruzamento de ${esc(ix.n)} e ${esc(iy.n)} por loja">
+   <rect x="${sx(mxx)}" y="${pt}" width="${W-pr-sx(mxx)}" height="${sy(myy)-pt}" class="cz-q"/>
+   <line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" class="cz-ax"/><line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}" class="cz-ax"/>
+   <line x1="${sx(mxx)}" y1="${pt}" x2="${sx(mxx)}" y2="${H-pb}" class="cz-md"/><line x1="${pl}" y1="${sy(myy)}" x2="${W-pr}" y2="${sy(myy)}" class="cz-md"/>
+   <text x="${W-pr}" y="${pt+14}" text-anchor="end" class="cz-tq">alto nos dois</text>
+   <text x="${pl}" y="${H-pb+16}" class="cz-t">0</text><text x="${W-pr}" y="${H-pb+16}" text-anchor="end" class="cz-t">${esc(fx(X))}</text><text x="${pl-6}" y="${pt+4}" text-anchor="end" class="cz-t">${esc(fy(Y))}</text>
+   <text x="${(W+pl)/2}" y="${H-6}" text-anchor="middle" class="cz-l">${esc(ix.n)}</text><text x="12" y="${(H-pb+pt)/2}" text-anchor="middle" class="cz-l" transform="rotate(-90 12 ${(H-pb+pt)/2})">${esc(iy.n)}</text>
+   ${pts.map(p=>{const on=ambos.includes(p);return `<g class="cz-p${on?' on':''}"><title>${esc(p.l.nome)}: ${esc(ix.n)} ${esc(fx(p.x))}, ${esc(iy.n)} ${esc(fy(p.y))}</title><circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="11"/><text x="${sx(p.x).toFixed(1)}" y="${(sy(p.y)+3.5).toFixed(1)}" text-anchor="middle">${p.l.num}</text></g>`;}).join('')}</svg>`;
+  return `<h3 style="font-size:16px;margin:22px 0 4px">Cruzamento de indicadores</h3><p class="sub">Cada ponto é uma loja. As linhas tracejadas marcam a mediana das lojas que têm o indicador; o canto de cima à direita reúne as lojas na mediana ou acima dela nos dois. Os eixos usam escala de raiz quadrada, para que valores pequenos não fiquem colados no zero.</p>
+  <div class="cz-pre">${PRESETS.map(p=>`<button class="btn peq${p.x===ix.k&&p.y===iy.k?' pri':''}" data-a="rpre" data-v="${p.x}|${p.y}">${esc(p.t)}</button>`).join('')}</div>
+  <div class="filtros"><label>Eixo horizontal${sel('x',ix.k)}</label><label>Eixo vertical${sel('y',iy.k)}</label></div>
+  <div class="cz-wrap"><section class="bloco" style="padding:8px">${comDado.length?svg:'<p class="sub" style="padding:12px;margin:0">Nenhuma loja tem dados nestes dois indicadores ainda.</p>'}</section>
+  <section class="bloco"><header><h3>Alto nos dois <span class="tag ${ambos.length?'a':''}">${ambos.length}</span></h3>${pre?`<p>${esc(pre.d)}</p>`:''}</header>${ambos.length?`<div class="tw" style="border:0;border-radius:0"><table><thead><tr><th>Filial</th><th class="n">${esc(ix.n)}</th><th class="n">${esc(iy.n)}</th></tr></thead><tbody>${ambos.map(p=>`<tr><td><b>${esc(p.l.nome)}</b></td><td class="n">${esc(fx(p.x))}</td><td class="n">${esc(fy(p.y))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub" style="padding:12px 16px;margin:0">Nenhuma loja alta nos dois indicadores.</p>'}
+  <p class="sub" style="padding:0 16px 12px;margin:0">${comDado.length} de ${LOJAS.length} lojas com dados. Coincidir não prova causa: é um ponto de partida para investigar.</p></section></div>`;}
 
 /* ===== Perfis de acesso ===== */
 function vAcessos(){const ids=Object.keys(PERFIS);
@@ -759,7 +1223,7 @@ function vAcessos(){const ids=Object.keys(PERFIS);
   ${ids.length?`<div class="tw"><table><thead><tr><th>Pessoa</th><th>Perfil</th><th>Desde</th><th></th></tr></thead><tbody>${ids.map(id=>`<tr><td><span data-uid="${esc(id)}">${esc(NOMES[id]||'')}</span></td><td><select data-perfil="${esc(id)}" aria-label="Perfil">${Object.keys(PERFIL_NOME).map(k=>`<option value="${k}"${PERFIS[id].perfil===k?' selected':''}>${PERFIL_NOME[k]}</option>`).join('')}</select></td><td>${fDH(PERFIS[id].em)}</td><td class="n"><button class="btn lnk" data-a="p-rem" data-v="${esc(id)}">Remover</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="vazio">Nenhum perfil atribuído ainda.</div>'}
   <p class="lgpd" style="margin-top:14px" id="nota-perfis">O perfil define o que cada pessoa vê e faz nas telas, e as regras do Firebase (arquivo firestore.rules) aplicam o mesmo perfil na gravação. As pessoas aparecem na busca depois do primeiro acesso ao VIGIA.</p>
   <section class="bloco" style="margin-top:14px"><header><h3>Cópia de segurança dos dados</h3><p>Exporta ou restaura em um arquivo JSON tudo o que está no VIGIA, menos os dados pessoais dos solicitantes do B.O. online. Guarde o arquivo em local restrito: ele não deve ir para o GitHub.</p></header><div class="linha-acoes" style="padding:14px 16px"><button class="btn" data-a="bkp-exp">Exportar cópia (.json)</button><label class="btn" style="cursor:pointer">Restaurar cópia<input type="file" accept=".json,application/json" data-bkp hidden></label><span class="res ${BKP.cls||''}">${esc(BKP.txt||'')}</span></div></section>`;}
-const COLS_BKP=['solicitacoes','monitoramento','perfis','alarmes','alarmes_manual','alarmes_zonas','config','patrimonio','registros','chamados'];const BKP={};
+const COLS_BKP=['solicitacoes','monitoramento','perfis','alarmes','alarmes_manual','alarmes_zonas','config','patrimonio','registros','chamados','contatos','diretorio','preservacao'];const BKP={};
 async function exportarBackup(){const out={sistema:'VIGIA',versao:1,geradoEm:new Date().toISOString(),docs:{}};
   for(const c of COLS_BKP){const s=await DB.collection(c).get();s.docs.forEach(d=>{if(d.exists)out.docs[c+'/'+d.id]=d.data();});}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download=`vigia-copia-${HOJE}.json`;document.body.appendChild(a);a.click();a.remove();return Object.keys(out.docs).length;}
@@ -782,7 +1246,7 @@ function render(){renderPlaca();renderRadar();
   if(bo)renderAbas();
   if(bo&&S.tab==='nova'&&document.getElementById('fSol')){atualizarNomes();return;}
   const ae=document.activeElement;if(!FORCAR&&ae&&ae!==document.body&&ae.closest&&ae.closest('#app [data-keep]'))return;
-  const V={inicio:vInicio,radar:vRadar,alarmes:vAlarmes,patrimonio:vPatrimonio,acessos:vAcessos,registros:vRegistros,chamados:vChamados};
+  const V={inicio:vInicio,radar:vRadar,alarmes:vAlarmes,patrimonio:vPatrimonio,acessos:vAcessos,registros:vRegistros,chamados:vChamados,contatos:vContatos,preservacao:vPreservacao};
   const corpo=!ok?vBloqueado():bo?({solicitacoes:vLista,nova:vNova,monitoramento:vMonit,lojas:vLojas,regras:vRegras})[S.tab]():V[v]?V[v]():vObra(v);
   $('#app').innerHTML=trilha()+corpo;
   if(bo&&S.tab==='nova')ligarForm();
@@ -804,6 +1268,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='bkp-exp'){if(PERFIL!=='moderador'||!DB)return;BKP.txt='Gerando a cópia…';BKP.cls='';refazReg();exportarBackup().then(n=>{BKP.txt=`Cópia gerada com ${n} documentos.`;BKP.cls='ok';refazReg();},()=>{BKP.txt='Não foi possível gerar a cópia.';BKP.cls='erro';refazReg();});return;}
   if(a==='p-rem'){DB&&DB.collection('perfis').doc(t.dataset.v).delete().then(()=>toast('Perfil removido.'),err=>toast(err?.code==='not_granted'?'Seu perfil não pode alterar perfis de acesso.':'Não foi possível remover.'));return;}
   if(a==='reg'){abrirReg(t.dataset.v);return;}
+  if(a==='kp'){abrirPes(t.dataset.v);return;}
+  if(a==='kcard'){abrirCartao(+t.dataset.v);return;}
+  if(a==='pr'){abrirPr(t.dataset.v);return;}
+  if(a==='prloja'){S.pf.loja=t.dataset.v;location.hash='#preservacao-lista';return;}
+  if(a==='prlimpa'){S.pf={loja:'',sit:'',mod:'',de:'',ate:''};refazReg();return;}
+  if(a==='prlimpanova'){S.pn=null;refazReg();return;}
+  if(a==='rsort'){S.rsort=t.dataset.v||null;refazReg();return;}
+  if(a==='rpre'){const [x,y]=t.dataset.v.split('|');S.rx=x;S.ry=y;refazReg();return;}
+  if(a==='kp-novo'){const [l,c]=t.dataset.v.split('|');S.kn={loja:l,cargo:c};location.hash='#contatos-novo';return;}
+  if(a==='klimpa'){S.kf={loja:'',cargo:'',q:'',saiu:false};refazReg();return;}
+  if(a==='kmlimpa'){S.kmf={loja:'',tipo:'',de:'',ate:''};refazReg();return;}
+  if(a==='klimpanovo'){S.kn=null;refazReg();return;}
+  if(a==='ksememail'){e.preventDefault();S.kf={loja:'',cargo:'',q:'',saiu:false,semEmail:true};location.hash='#contatos-pessoas';return;}
   if(a==='chsol'){abrirCh(t.dataset.v);return;}
   if(a==='chtipo'){S.cf.tipo=t.dataset.v;S.clim=100;location.hash='#chamados-solicitacoes';return;}
   if(a==='chmais'){S.clim+=100;render();return;}
@@ -833,11 +1310,23 @@ document.addEventListener('change',async e=>{const t=e.target;
     catch(err){IMP[k]={cls:'erro',txt:err?.code==='not_granted'?'Seu perfil não pode incluir dados.':err?.message==='formato'?'Esse arquivo não parece ser o relatório da central. A linha de cabeçalho precisa começar com “Central”.':err?.message==='xlsx'?'Não foi possível carregar o leitor de planilhas. Tente de novo.':err?.message==='semdb'?'A base do VIGIA não respondeu.':'Não foi possível incluir o arquivo. Tente de novo.'};}
     FORCAR=true;render();FORCAR=false;}});
 document.addEventListener('input',e=>{if(e.target.id==='pBusca')buscarPessoas(e.target.value.trim());
+  if(e.target.name==='ktel'){e.target.value=fTel(e.target.value);}
+  {const pf=e.target.closest&&e.target.closest('form[data-form="prnova"]');if(pf&&e.target.name&&e.target.type!=='radio'){S.pn=S.pn||{};if(e.target.name==='ktel')S.pn.respTel=so(e.target.value);else S.pn[e.target.name]=e.target.value;}}
+  if(e.target.dataset&&e.target.dataset.kq2!=null){S.kq2=e.target.value;clearTimeout(S.kq3);S.kq3=setTimeout(()=>{const pos=e.target.selectionStart;refazReg();const n=document.querySelector('[data-kq2]');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(_){}}},250);}
+  if(e.target.dataset&&e.target.dataset.kf==='q'){S.kf.q=e.target.value;clearTimeout(S.kq);S.kq=setTimeout(()=>{const el=document.activeElement,pos=el?.selectionStart;refazReg();const n=document.querySelector('[data-kf="q"]');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(_){}}},250);}
   const t=e.target,f=t.closest&&t.closest('form[data-form="reg"]');if(!f||!t.name||t.type==='radio'||t.type==='checkbox'||t.type==='file'||t.tagName==='SELECT')return;S.rf[t.name]=t.value;const pv=$('#prevEmail');if(pv)pv.innerHTML=prevEmail();});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.rfl!=null){S.rfl[t.dataset.rfl]=t.value;refazReg();return;}
   if(t.dataset&&t.dataset.bkp!=null){const fl=t.files&&t.files[0];if(!fl||PERFIL!=='moderador'||!DB)return;BKP.txt='Restaurando…';BKP.cls='';refazReg();
     restaurarBackup(fl).then(n=>{BKP.txt=`${n} documentos restaurados.`;BKP.cls='ok';refazReg();},err=>{BKP.txt=err?.message==='formato'?'Esse arquivo não é uma cópia do VIGIA.':err?.code==='not_granted'?'Seu perfil não pode restaurar dados.':'Não foi possível restaurar.';BKP.cls='erro';refazReg();});return;}
+  if(t.dataset&&t.dataset.pf!=null){S.pf[t.dataset.pf]=t.value;refazReg();return;}
+  if(t.dataset&&t.dataset.rx!=null){S[t.dataset.rx==='x'?'rx':'ry']=t.value;refazReg();return;}
+  {const pf=t.closest&&t.closest('form[data-form="prnova"]');if(pf&&t.name){S.pn=S.pn||{};if(t.name==='ktel')S.pn.respTel=so(t.value);else S.pn[t.name]=t.value;delete pf.dataset.confDup;
+    if(t.name==='loja'){S.pn.respId='';refazReg();return;}if(t.name==='respId'){refazReg();return;}
+    if(['solicitadoEm','inicioPrev','fimPrev','plantao'].includes(t.name)){const pv=$('#prModPrev');if(pv)pv.innerHTML=prevModalidade(S.pn);}return;}}
+  if(t.dataset&&t.dataset.kf!=null){S.kf[t.dataset.kf]=t.type==='checkbox'?t.checked:t.value;refazReg();return;}
+  if(t.dataset&&t.dataset.kmf!=null){S.kmf[t.dataset.kmf]=t.value;refazReg();return;}
+  {const kf=t.closest&&t.closest('form[data-form="knovo"]');if(kf){if(t.name==='cargo')kf.dataset.cargo=t.value;delete kf.dataset.confDup;return;}}
   if(t.dataset&&t.dataset.cf!=null){S.cf[t.dataset.cf]=t.value;if(t.dataset.cf==='grupo')S.cf.tipo='';S.clim=100;refazReg();return;}
   if(t.dataset&&t.dataset.impch!=null){const fl=t.files&&t.files[0];if(!fl)return;IMPCH.txt=`Lendo ${fl.name}…`;IMPCH.cls='';refazReg();
     (async()=>{try{if(!DB)throw new Error('semdb');const r=await importarChamados(fl);Object.assign(IMPCH,{cls:'ok',txt:`${fl.name}: ${r.novas} solicitaç${r.novas===1?'ão nova':'ões novas'} e ${r.atual} atualizada${r.atual===1?'':'s'}.${r.total>=1000?' O arquivo tem 1.000 linhas ou mais: confira se a exportação não foi cortada.':''}`});}
@@ -859,6 +1348,10 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.closest('#dlg
     try{await DB.collection('alarmes_manual').doc('m'+Date.now().toString(36)+rid()).set(doc);f.reset();document.activeElement?.blur?.();toast('Ocorrência incluída.');render();}
     catch(err){msg.textContent=err?.code==='not_granted'?'Seu perfil não pode incluir dados.':'Não foi possível incluir. Tente de novo.';}return;}
   if(tipo==='reg'){salvarReg(f);return;}
+  if(tipo==='knovo'){cadastrarPes(f);return;}
+  if(tipo==='prnova'){registrarPr(f);return;}
+  if(tipo==='kedit'){editarPes(f);return;}
+  if(tipo==='kmov'){moverPes(f);return;}
   if(tipo==='proc'){const nome=String(f.elements.nome.value).trim();if(!nome)return;if(procs().some(p=>normN(p.nome)===normN(nome))){toast('Esse processo já está na lista.');return;}salvarProcs([...procs(),{id:'p'+rid(),nome}],'Processo adicionado.');return;}
   if(tipo==='procren'){const nome=String(f.elements.nome.value).trim();if(!nome)return;$('#dlg2').close();salvarProcs(procs().map(p=>p.id===f.dataset.id?{...p,nome}:p),'Processo renomeado.');return;}
   if(tipo==='cont'){const l=+f.dataset.loja,L=[],msg=$('#contMsg');msg.textContent='';
@@ -1055,7 +1548,7 @@ document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;S
 /* ===== base ===== */
 async function ligar(){
   try{DB=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){DB=null;}
-  if(!DB){ST.sol='semdb';ALR_ST='semdb';REG_ST='semdb';CH_ST='semdb';render();return;}
+  if(!DB){ST.sol='semdb';ALR_ST='semdb';REG_ST='semdb';CH_ST='semdb';PES_ST='semdb';DIR_ST='semdb';PRES_ST='semdb';render();return;}
   try{USER=await window.claude.use('user');if(USER){MEU_ID=await USER.id();PLAT_ESC=await USER.can('data.write');PLAT_EDIT=await USER.canEdit();DONO=await USER.isOwner();const me=await USER.me();NOME_EU=me?.name||'';calcPerfil();render();}}catch(e){}
   const t=setTimeout(()=>{if(ST.sol==='carregando'){ST.sol='erro';ST.cod='sem resposta';render();}},10000);
   DB.collection('solicitacoes').onSnapshot(snap=>{clearTimeout(t);const O={};snap.docs.forEach(d=>{if(d.exists)O[d.id]={...d.data(),id:d.id};});SOL=O;ST.sol='ok';render();},
@@ -1071,7 +1564,10 @@ async function ligar(){
   DB.collection('registros').onSnapshot(s=>{REG=docs(s);REG_ST='ok';montarReg();render();if(S.regAtual&&$('#dlg3').open&&!document.activeElement?.closest?.('#dlg3'))abrirReg(S.regAtual);},()=>{REG_ST='erro';render();});
   DB.collection('chamados').onSnapshot(s=>{CHDOCS=docs(s);montarCham();render();},()=>{CH_ST='erro';render();});
   DB.collection('config').doc('procedimentos').onSnapshot(d=>{PROCS=d.exists?d.data():null;render();},()=>{});
-  DB.collection('config').doc('contatos').onSnapshot(d=>{CONTATOS=d.exists?(d.data().lojas||{}):{};render();},()=>{});
+  assinarContatos();
+  DB.collection('preservacao').onSnapshot(s=>{const O={};s.docs.forEach(d=>{if(d.exists)O[d.id]=d.data();});PRES=O;PRES_ST='ok';render();if(S.pAtual&&$('#dlg4').open&&!S.pEtapa&&PRES[S.pAtual])abrirPr(S.pAtual);},()=>{PRES_ST='erro';render();});
+  DB.collection('diretorio').doc('atual').onSnapshot(d=>{DIR=d.exists?d.data():{};DIR_ST='ok';render();sincDir();if($('#dlg2').open&&S.kCard&&$('#dlg2 [data-kcard]'))abrirCartao(S.kCard);},()=>{DIR_ST='erro';render();});
+  DB.collection('diretorio').doc('fotos').onSnapshot(d=>{DIRF=d.exists?(d.data().lojas||{}):{};render();},()=>{});
   try{ASSETS=await window.claude.use('assets');}catch(e){ASSETS=null;}
 }
 lerHash();render();ligar();
