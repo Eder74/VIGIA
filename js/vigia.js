@@ -1327,7 +1327,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='mais'){S.alim+=200;render();return;}
   if(a==='limpaf'){S.af={loja:'',cat:'',de:'',ate:''};S.alim=200;render();return;}
   if(a==='patloja'){location.hash='#patrimonio-'+t.dataset.v;return;}
-  if(a==='ust'){const [id,st]=t.dataset.v.split('|');salvarUsu(id,{status:st},st==='aprovado'?'Acesso liberado.':'Acesso bloqueado.');return;}
+  if(a==='ust'){const [id,st]=t.dataset.v.split('|');salvarUsu(id,{status:st,...(USU[id]&&USU[id].papel?{}:{papel:'lojas'})},st==='aprovado'?'Acesso liberado.':'Acesso bloqueado.');return;}
   if(a==='p-add'){const id=t.dataset.v,sel=[...document.querySelectorAll('[data-novo]')].find(s=>s.dataset.novo===id);if(sel)setPerfil(id,sel.value);return;}
   if(a==='bkp-exp'){if(PERFIL!=='moderador'||!DB)return;BKP.txt='Gerando a cópia…';BKP.cls='';refazReg();exportarBackup().then(n=>{BKP.txt=`Cópia gerada com ${n} documentos.`;BKP.cls='ok';refazReg();},()=>{BKP.txt='Não foi possível gerar a cópia.';BKP.cls='erro';refazReg();});return;}
   if(a==='p-rem'){DB&&DB.collection('perfis').doc(t.dataset.v).delete().then(()=>toast('Perfil removido.'),err=>toast(err?.code==='not_granted'?'Seu perfil não pode alterar perfis de acesso.':'Não foi possível remover.'));return;}

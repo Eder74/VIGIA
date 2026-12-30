@@ -53,7 +53,7 @@ Num repositório público o código fica visível, mas os dados não: ficam no F
 ### Primeiro Moderador
 
 1. Abra o VIGIA, clique em **Solicitar acesso** e cadastre-se com o seu e-mail corporativo. Vai aparecer "Aguardando liberação".
-2. No console do Firebase, abra **Firestore › usuarios ›** o documento com o seu e-mail e altere: `status` = `aprovado` e `papel` = `moderador`.
+2. No console do Firebase, abra **Firestore › usuarios ›** o documento com o seu e-mail e altere: `status` = `aprovado` e `papel` = `moderador`. Se o seu cadastro é da versão anterior, esses dois campos ainda não existem: adicione os dois, tipo *string*.
 3. A página do VIGIA abre sozinha. Daqui para frente, os acessos são liberados em **Usuários**, dentro do VIGIA.
 
 ## 4. Levar os dados que já existem
